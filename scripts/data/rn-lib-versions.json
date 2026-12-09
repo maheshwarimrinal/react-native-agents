@@ -16,14 +16,14 @@
     "Rule: a released version listed here must exist on the registry. Do not add a",
     "number to make a failure go away."
   ],
-  "verified_on": "2026-09-20",
+  "verified_on": "2026-12-09",
   "verified_against": "https://registry.npmjs.org — dist-tags and per-version peerDependencies",
   "libraries": {
     "react-native-reanimated": {
-      "latest": "4.6.0",
+      "latest": "4.8.1",
       "dist_tags": {
-        "latest": "4.6.0",
-        "nightly": "4.7.0-nightly",
+        "latest": "4.8.1",
+        "nightly": "4.9.0-nightly",
         "reanimated-3": "3.19.5",
         "reanimated-2": "2.17.0",
         "reanimated-1": "1.13.4"
@@ -33,18 +33,50 @@
           "react-native": "*",
           "react-native-worklets": ">=0.5.0"
         },
+        "4.3.0": {
+          "react-native": "0.81 - 0.85",
+          "react-native-worklets": "0.8.x"
+        },
+        "4.5.5": {
+          "react-native": "0.83 - 0.86",
+          "react-native-worklets": "0.10.x - 0.11.x"
+        },
         "4.6.0": {
           "react-native": "0.83 - 0.87",
           "react-native-worklets": "0.12.x"
+        },
+        "4.7.0": {
+          "react-native": "0.86 - 0.88",
+          "react-native-worklets": "0.13.x"
+        },
+        "4.7.2": {
+          "react-native": "0.86 - 0.88",
+          "react-native-worklets": "0.13.x"
+        },
+        "4.8.0": {
+          "react-native": "0.87 - 0.89",
+          "react-native-worklets": "0.14.x"
+        },
+        "4.8.1": {
+          "react-native": "0.87 - 0.89",
+          "react-native-worklets": "0.14.x"
         }
       },
-      "never_released": [
-        "4.7.0",
-        "4.7.x"
-      ],
-      "note": "The RN window TIGHTENED between 4.1.0 and 4.6.0. Read peerDependencies of the exact version rather than quoting a table.",
-      "exports_4_6_0": [
+      "never_released": [],
+      "$never_released_history": "Until 2026-09-18 this listed 4.7.0 / 4.7.x: the animation agent had quoted a 4.7.x window when 4.7.0 existed only as a nightly. 4.7.0 was then released (2026-09-18), so per how_to_refresh the prohibition was removed rather than left stale. Note the real 4.7.x window is react-native '0.86 - 0.88' with worklets '0.13.x' — the fabricated claim ('0.85 - 0.87') was still wrong about React Native.",
+      "note": "The RN window was open ('*') through 4.2, became a range at 4.3, and from 4.6 slides forward one RN minor per Reanimated minor, dropping the oldest. Read peerDependencies of the exact version rather than quoting a table.",
+      "exports_4_8_1": [
         "BaseAnimationBuilder",
+        "BounceIn",
+        "BounceInDown",
+        "BounceInLeft",
+        "BounceInRight",
+        "BounceInUp",
+        "BounceOut",
+        "BounceOutDown",
+        "BounceOutLeft",
+        "BounceOutRight",
+        "BounceOutUp",
         "ComplexAnimationBuilder",
         "CurvedTransition",
         "DynamicColorIOS",
@@ -63,6 +95,18 @@
         "FadeOutRight",
         "FadeOutUp",
         "FadingTransition",
+        "FlipInEasyX",
+        "FlipInEasyY",
+        "FlipInXDown",
+        "FlipInXUp",
+        "FlipInYLeft",
+        "FlipInYRight",
+        "FlipOutEasyX",
+        "FlipOutEasyY",
+        "FlipOutXDown",
+        "FlipOutXUp",
+        "FlipOutYLeft",
+        "FlipOutYRight",
         "GentleSpringConfig",
         "GentleSpringConfigWithDuration",
         "IOSReferenceFrame",
@@ -72,20 +116,39 @@
         "Keyframe",
         "Layout",
         "LayoutAnimationConfig",
+        "LightSpeedInLeft",
+        "LightSpeedInRight",
+        "LightSpeedOutLeft",
+        "LightSpeedOutRight",
         "LinearTransition",
         "NativeEventsManager",
         "PerformanceMonitor",
+        "PinwheelIn",
+        "PinwheelOut",
         "PlatformColor",
         "Reanimated3DefaultSpringConfig",
         "Reanimated3DefaultSpringConfigWithDuration",
         "ReanimatedLogLevel",
         "ReduceMotion",
         "ReducedMotionConfig",
+        "RollInLeft",
+        "RollInRight",
+        "RollOutLeft",
+        "RollOutRight",
+        "RotateInDownLeft",
+        "RotateInDownRight",
+        "RotateInUpLeft",
+        "RotateInUpRight",
+        "RotateOutDownLeft",
+        "RotateOutDownRight",
+        "RotateOutUpLeft",
+        "RotateOutUpRight",
         "ScreenTransition",
         "SensorType",
         "SequencedTransition",
         "SharedTransition",
         "SharedTransitionBoundary",
+        "SharedTransitionType",
         "SlideInDown",
         "SlideInLeft",
         "SlideInRight",
@@ -96,10 +159,28 @@
         "SlideOutUp",
         "SnappySpringConfig",
         "SnappySpringConfigWithDuration",
+        "StretchInX",
+        "StretchInY",
+        "StretchOutX",
+        "StretchOutY",
         "WigglySpringConfig",
         "WigglySpringConfigWithDuration",
         "ZoomIn",
+        "ZoomInDown",
+        "ZoomInEasyDown",
+        "ZoomInEasyUp",
+        "ZoomInLeft",
+        "ZoomInRight",
+        "ZoomInRotate",
+        "ZoomInUp",
         "ZoomOut",
+        "ZoomOutDown",
+        "ZoomOutEasyDown",
+        "ZoomOutEasyUp",
+        "ZoomOutLeft",
+        "ZoomOutRight",
+        "ZoomOutRotate",
+        "ZoomOutUp",
         "advanceAnimationByFrame",
         "advanceAnimationByTime",
         "cancelAnimation",
@@ -109,7 +190,10 @@
         "convertToRGBA",
         "createAnimatedComponent",
         "createAnimatedPropAdapter",
+        "createCSSAnimatedComponent",
         "createWorkletRuntime",
+        "css",
+        "cubicBezier",
         "defineAnimation",
         "dispatchCommand",
         "enableLayoutAnimations",
@@ -128,6 +212,7 @@
         "isReanimated3",
         "isSharedValue",
         "isWorkletFunction",
+        "linear",
         "makeMutable",
         "makeShareableCloneRecursive",
         "measure",
@@ -143,6 +228,7 @@
         "setUpTests",
         "startMapper",
         "startScreenTransition",
+        "steps",
         "stopMapper",
         "useAnimatedKeyboard",
         "useAnimatedProps",
@@ -170,13 +256,14 @@
         "withSpring",
         "withTiming"
       ],
-      "deprecated_exports_4_6_0": [
+      "$exports_4_8_1_note": "Value exports of 4.8.1's lib/typescript/index.d.ts, following local `export *` three levels deep. The previous list (exports_4_6_0, 125 names) was incomplete: re-extracting 4.6.0 the same way yields 188, including every Bounce*/Flip*/Rotate*/Zoom* layout animation and the CSS helpers (css, cubicBezier, linear, steps, createCSSAnimatedComponent). 4.6.0 -> 4.8.1 removed nothing and added only SharedTransitionType.",
+      "deprecated_exports_4_8_1": [
         "useScrollViewOffset",
         "Extrapolate"
       ]
     },
     "react-native-iap": {
-      "latest": "16.6.2",
+      "latest": "17.6.2",
       "peer_dependencies": {
         "16.5.1": {
           "react-native-nitro-modules": "^0.36.5"
@@ -190,33 +277,73 @@
           "react-native-nitro-modules": ">=0.36.5",
           "@amazon-devices/package-manager-lib": "~1.0.1767254401 (optional)",
           "@amazon-devices/keplerscript-appstore-iap-lib": "~2.13.0 (optional)"
+        },
+        "17.0.0": {
+          "react": "*",
+          "react-native": "*",
+          "react-native-nitro-modules": ">=0.36.5",
+          "@amazon-devices/package-manager-lib": "~1.0.1767254401 (optional)",
+          "@amazon-devices/keplerscript-appstore-iap-lib": "~2.13.0 (optional)"
+        },
+        "17.6.2": {
+          "react": "*",
+          "react-native": "*",
+          "react-native-nitro-modules": ">=0.36.5",
+          "@amazon-devices/package-manager-lib": "~1.0.1767254401 (optional)",
+          "@amazon-devices/keplerscript-appstore-iap-lib": "~2.13.0 (optional)"
         }
       },
-      "note": "Moved to the hyodotdev/openiap monorepo. Nitro peer dependency since v14.0.0; a missing peer is a build failure. The Nitro range LOOSENED at 16.6.2 (^0.36.5 -> >=0.36.5) and two optional Amazon Kepler peers appeared — read the installed version's peerDependencies rather than quoting 16.6.0's.",
-      "checked_on": "2026-09-20",
-      "$staleness": "This entry said 16.6.0 with checked_on 2026-09-20, and the registry said 16.6.2 the same day. Two patches landed inside one working session, which is the argument for `npm run api:refresh` over hand-checking: the number is not wrong because someone was careless, it is wrong because the library moves faster than a commit."
+      "note": "Moved to the hyodotdev/openiap monorepo. Nitro peer dependency since v14.0.0; a missing peer is a build failure. The Nitro range LOOSENED at 16.6.2 (^0.36.5 -> >=0.36.5) and has not moved since (unchanged at 17.6.2); two optional Amazon Kepler peers appeared at 16.6.2 — read the installed version's peerDependencies rather than quoting one.",
+      "checked_on": "2026-12-09",
+      "$staleness": "This entry said 16.6.0 with checked_on 2026-09-20, and the registry said 16.6.2 the same day. Two patches landed inside one working session, which is the argument for `npm run api:refresh` over hand-checking: the number is not wrong because someone was careless, it is wrong because the library moves faster than a commit.",
+      "deprecated_then_removed_in_17": [
+        "presentCodeRedemptionSheetIOS",
+        "openRedeemOfferCodeAndroid"
+      ],
+      "$deprecated_then_removed_in_17": "Both were deprecated through 16.x in favour of openRedeemOfferCode and are absent from the 17.0.0 and 17.6.2 type definitions. Listed so the dying-API guard routes a diff that still calls them."
     },
     "react-native": {
-      "verified_through": "0.87",
+      "verified_through": "0.88",
       "note": "The agents' baseline. Tracked in knowledge.json; repeated here so version guards have one place to read from."
     },
     "react-native-worklets": {
-      "latest": "0.12.1",
-      "exports_0_12_1": [
+      "latest": "0.14.1",
+      "exports_0_14_1": [
         "RuntimeKind",
         "UIRuntimeId",
         "WorkletsModule",
+        "abortWorkletRuntime",
         "callMicrotasks",
         "createSerializable",
+        "createSerializableArray",
+        "createSerializableArrayBuffer",
+        "createSerializableArrayBufferView",
+        "createSerializableBigInt",
+        "createSerializableBoolean",
+        "createSerializableError",
+        "createSerializableHostObject",
+        "createSerializableMap",
+        "createSerializableNull",
+        "createSerializableNumber",
+        "createSerializableObject",
+        "createSerializableRegExp",
+        "createSerializableRemoteFunction",
+        "createSerializableSet",
+        "createSerializableString",
+        "createSerializableUndefined",
+        "createSerializableWorklet",
         "createShareable",
         "createSynchronizable",
         "createWorkletRuntime",
         "executeOnUIRuntimeSync",
+        "getCurrentThreadId",
         "getDynamicFeatureFlag",
         "getRuntimeKind",
+        "getSerializableMapping",
         "getStaticFeatureFlag",
         "getUIRuntimeHolder",
         "getUISchedulerHolder",
+        "hasSerializableMapping",
         "isBundleModeEnabled",
         "isRNRuntime",
         "isSerializableRef",
@@ -231,7 +358,9 @@
         "makeShareableCloneOnUIRecursive",
         "makeShareableCloneRecursive",
         "registerCustomSerializable",
+        "removeSerializableMapping",
         "runOnJS",
+        "runOnRNSync",
         "runOnRuntime",
         "runOnRuntimeAsync",
         "runOnRuntimeAsyncWithId",
@@ -246,9 +375,11 @@
         "scheduleOnUI",
         "serializableMappingCache",
         "setDynamicFeatureFlag",
+        "setSerializableMapping",
         "shareableMappingCache",
         "toggleSlowAnimationsOnUIRuntime"
       ],
+      "$exports_0_14_1_note": "0.12.1 -> 0.14.1 removed nothing. Added: the typed createSerializable* family, get/set/has/removeSerializableMapping, abortWorkletRuntime, getCurrentThreadId, runOnRNSync. The ./deprecated module is unchanged.",
       "deprecated_module_exports": [
         "callMicrotasks",
         "isShareableRef",
@@ -257,12 +388,20 @@
         "makeShareableCloneRecursive",
         "shareableMappingCache"
       ],
+      "peer_dependencies": {
+        "0.13.2": {
+          "react-native": "0.86 - 0.88"
+        },
+        "0.14.1": {
+          "react-native": "0.87 - 0.89"
+        }
+      },
       "note": "runOnJS/runOnUI/runOnRuntime/executeOnUIRuntimeSync come from the LIVE ./threads and ./runtimes modules alongside the new scheduleOn* names — only the makeShareable* family sits in ./deprecated."
     },
     "react-native-gesture-handler": {
-      "latest": "3.3.0",
-      "checked_on": "2026-09-12",
-      "note": "v3 released. Gesture, GestureDetector and GestureHandlerRootView are unchanged. The v2 COMPONENT surface is Legacy-prefixed (RectButton -> LegacyRectButton, ScrollView -> LegacyScrollView, Pressable -> LegacyPressable, createNativeWrapper -> legacy_createNativeWrapper) and the unprefixed names now resolve to new v3 implementations — an unchanged import can silently mean something else. v3 adds a hooks gesture API (usePanGesture, useTapGesture, useCompetingGestures, ...) and InterceptingGestureDetector / VirtualGestureDetector.",
+      "latest": "3.5.1",
+      "checked_on": "2026-12-09",
+      "note": "v3 released. The export list is identical between 3.3.0 and 3.5.1; in 3.x the unprefixed GestureDetector is the v3 detector re-exported from ./v3. Gesture, GestureDetector and GestureHandlerRootView are unchanged. The v2 COMPONENT surface is Legacy-prefixed (RectButton -> LegacyRectButton, ScrollView -> LegacyScrollView, Pressable -> LegacyPressable, createNativeWrapper -> legacy_createNativeWrapper) and the unprefixed names now resolve to new v3 implementations — an unchanged import can silently mean something else. v3 adds a hooks gesture API (usePanGesture, useTapGesture, useCompetingGestures, ...) and InterceptingGestureDetector / VirtualGestureDetector.",
       "verified_identifiers": [
         "Gesture",
         "GestureDetector",
@@ -340,16 +479,19 @@
   ],
   "export_surfaces": {
     "react-native-reanimated": {
-      "version_checked": "4.6.0",
-      "checked_on": "2026-09-09",
-      "exports_ref": "libraries.react-native-reanimated.exports_4_6_0",
-      "extra": ["Animated", "default"],
+      "version_checked": "4.8.1",
+      "checked_on": "2026-12-09",
+      "exports_ref": "libraries.react-native-reanimated.exports_4_8_1",
+      "extra": [
+        "Animated",
+        "default"
+      ],
       "$extra": "The default export, referred to as `Animated` at every call site (`Animated.View`, `Animated.createAnimatedComponent`)."
     },
     "react-native-worklets": {
-      "version_checked": "0.12.1",
-      "checked_on": "2026-09-09",
-      "exports_ref": "libraries.react-native-worklets.exports_0_12_1"
+      "version_checked": "0.14.1",
+      "checked_on": "2026-12-09",
+      "exports_ref": "libraries.react-native-worklets.exports_0_14_1"
     },
     "@react-native-firebase/messaging": {
       "version_checked": "23.5.0",

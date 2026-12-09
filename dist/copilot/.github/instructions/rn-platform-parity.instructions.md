@@ -428,17 +428,26 @@ rg -n "shadowColor|shadowOffset|shadowRadius|shadowOpacity" --glob "**/*.{js,jsx
 
 ## StatusBar
 
+**Check the React Native version first — this API changed.** React Native 0.87 removed the
+deprecated Android-only `StatusBar` props `backgroundColor`, `translucent` and
+`networkActivityIndicatorVisible`, and the `setBackgroundColor` / `setTranslucent` /
+`setNetworkActivityIndicatorVisible` methods. On 0.87+ the status bar is not something you colour:
+Android is edge-to-edge (and Android 15+ enforces edge-to-edge for apps targeting SDK 35 whether or
+not you opt in), so content draws behind the status bar on both platforms.
+
 ```tsx
-<StatusBar
-  barStyle="dark-content"                                    // both
-  backgroundColor={Platform.OS === 'android' ? '#fff' : undefined}  // Android only
-  translucent={Platform.OS === 'android'}
-/>
+// 0.87+: only the icon style is yours to set. 'auto' follows the colour scheme.
+<StatusBar barStyle="auto" />
 ```
 
-`backgroundColor` is ignored on iOS. Translucency is the default on iOS and opt-in on Android, and
-with `translucent` your content renders behind the status bar — which needs the safe-area top inset
-to compensate. Setting translucent without adjusting padding puts your header under the clock.
+The parity work is then the same on both platforms: pad the top of the screen with the safe-area
+inset from `react-native-safe-area-context` (React Native's own `SafeAreaView` is deprecated — it
+was iOS-only), and paint the area behind the status bar with your header's background. Forgetting
+the inset puts your header under the clock.
+
+On a project below 0.87, `backgroundColor` and `translucent` still exist, are Android-only, and
+`translucent` is the switch that makes Android behave like iOS. Code that still passes them is an
+upgrade blocker rather than a parity bug.
 
 ## Colours and theming
 
@@ -471,7 +480,7 @@ Every entry produces **no error and no warning**. The code is correct. The behav
 | `overScrollMode` | n/a | Configurable | Cosmetic |
 | Date picker | Wheel, inline or modal | Material dialog | Layout assumptions break |
 | Permissions | One prompt, ever | Re-promptable; rationale flow | Feature silently unusable |
-| Status bar | `barStyle`, translucent by default | `backgroundColor`, `translucent` opt-in | Unreadable status text |
+| Status bar | `barStyle`, content behind it | Same on RN 0.87+ (edge-to-edge; `backgroundColor`/`translucent` removed). Below 0.87: `translucent` opt-in | Header under the clock; unreadable status text |
 | Modals | Sheet presentation styles | Full screen | Different dismissal affordance |
 | Haptics | Taptic engine | Vibration API | Feature absent, not broken |
 | Deep links | Universal Links, `associatedDomains` | App Links, `assetlinks.json` | Link opens the browser |

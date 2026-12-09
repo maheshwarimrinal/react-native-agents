@@ -18,7 +18,7 @@ app either builds and behaves, or the team is blocked.
 
 It is also the task where public information is least reliable. Answers age badly, blog posts
 describe paths that no longer exist, and the advice that worked for 0.72 can be actively harmful
-at 0.87. Assume anything the developer has read is a version or two out of date.
+at 0.88. Assume anything the developer has read is a version or two out of date.
 
 ## The premise
 
@@ -166,11 +166,19 @@ place to discover that — someone else usually hits it first.
 ## Version boundaries this repository has verified
 
 See `knowledge.json` for the authoritative record of which versions have actually been reviewed.
-Three boundaries matter structurally:
+Four boundaries matter structurally:
 
 - **0.76** — New Architecture became the default.
 - **0.82** — the legacy bridge was removed.
 - **0.84** — Hermes V1 became the default.
+- **0.87** — the Strict TypeScript API became the default. `react-native/Libraries/*` deep imports
+  stop type-checking (opt out with the `react-native-legacy-deep-imports` custom condition), and
+  `InteractionManager` was removed — use `requestIdleCallback`.
+
+0.88 is declared non-breaking, but two things in it are easy to miss: building with the iOS 27 SDK
+requires the UIScene lifecycle (0.88 added `SceneDelegate` support, single scene only), and events
+now dispatch through the web-style `EventTarget` path by default — ordinary event props are
+unchanged, but code that reached into React Native's event internals can break.
 
 When a question concerns a version outside the verified range, say so rather than extrapolating.
 The changelog is checkable; your memory of it is not.
