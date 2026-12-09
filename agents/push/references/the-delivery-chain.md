@@ -7,7 +7,7 @@ Push failures are located, not reasoned about. Walk the chain and find the last 
 **1 — Permission.** Not "we call requestPermission" — the current status.
 
 ```ts
-const settings = await messaging().hasPermission();
+const settings = await hasPermission(getMessaging());
 console.log('authorization status:', settings);
 ```
 
@@ -17,7 +17,7 @@ grants nothing.
 **2 — Token exists.**
 
 ```ts
-const token = await messaging().getToken();
+const token = await getToken(getMessaging());
 console.log('token:', token);
 ```
 

@@ -12,8 +12,9 @@
  *
  *   1. Reads every named import in the agent corpus, grouped by library.
  *   2. Resolves each library's current version from the npm registry.
- *   3. Fetches that version's TypeScript entry point and extracts the names it
- *      actually exports.
+ *   3. Downloads that version's registry tarball and extracts the names its
+ *      type declarations export, following `export *` through local files and
+ *      into dependencies (scripts/lib/exports.mjs).
  *   4. Reports, per library: verified / MISSING / could-not-check.
  *
  * It records **only the identifiers the corpus claims**, not full export lists.
@@ -28,18 +29,24 @@
  *   node scripts/refresh-api-snapshot.mjs            # report only
  *   node scripts/refresh-api-snapshot.mjs --write    # update the snapshot
  *   node scripts/refresh-api-snapshot.mjs --only react-native-iap
+ *   node scripts/refresh-api-snapshot.mjs --surfaces --write   # complete surfaces
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createLoader, surfaceOf } from './lib/exports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SNAPSHOT = path.join(ROOT, 'scripts/data/rn-lib-versions.json');
 
 const args = process.argv.slice(2);
 const WRITE = args.includes('--write');
-const ONLY = args[args.indexOf('--only') + 1] ?? null;
+const SURFACES = args.includes('--surfaces');
+// `indexOf` is -1 when the flag is absent, and args[0] was then read as the
+// filter — so `--write` on its own filtered to a library named "--write" and
+// refreshed nothing.
+const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] ?? null : null;
 
 const c = {
   dim: (s) => `\x1b[2m${s}\x1b[0m`,
@@ -104,213 +111,109 @@ function claimedImports() {
  * 2 & 3. What the library actually ships
  * ------------------------------------------------------------------ */
 
-async function json(url) {
-  const r = await fetch(url, { headers: { accept: 'application/json' } });
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.json();
-}
-
-async function text(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.text();
-}
-
 /**
- * Strip comments before reading exports.
+ * Parsing lives in scripts/lib/exports.mjs so it can be tested offline. The
+ * two helpers below are re-exported because scripts/test.mjs pins their
+ * behaviour against the bugs that shaped them:
  *
- * The first version of this did not, and a single JSDoc tag broke it:
- *
- *   export { useScrollOffset,
- *     /* @deprecated Please use {@link useScrollOffset} instead. *\/
- *     useSharedValue, useTimestamp } from './hook';
- *
- * The `}` closing `{@link …}` terminated the `export { … }` capture, silently
- * dropping every name after it. That produced six confident "not exported"
- * reports against libraries which do export them — including `useSharedValue`,
- * which is Reanimated's single most-used hook.
- *
- * A verifier that reports false absences is worse than no verifier: it would
- * have been committed as ground truth, and the guard would then have rejected
- * correct code.
+ *  - `stripCommentsForExports`: a JSDoc `{@link useScrollOffset}` inside an
+ *    `export { … }` list closed the capture and dropped every later name,
+ *    producing six confident "not exported" reports — including
+ *    `useSharedValue`, Reanimated's most-used hook. A verifier that reports
+ *    false absences is worse than no verifier.
+ *  - `hasOffshoreReexport`: @react-navigation/native takes most of its surface
+ *    from @react-navigation/core. The reader now follows that re-export into
+ *    the dependency; anything it cannot follow still marks the surface partial.
  */
-export function stripCommentsForExports(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
-}
+export { stripCommentsForExports, hasOffshoreReexport, rootPackage } from './lib/exports.mjs';
 
-/**
- * Exported names from a `.d.ts`, following one level of local `export * from`.
- *
- * Deliberately shallow: a full module graph needs a TypeScript compiler, which
- * this package does not depend on and will not start depending on for a
- * maintenance script.
- *
- * Returns `{ names, complete }`. `complete` is false when the file re-exports
- * from **another package** — at that point the local name list is a subset, and
- * a missing name proves nothing. Callers must not report absence when the
- * picture is incomplete.
- */
-/**
- * Read one file of a published package.
- *
- * unpkg first, because it fetches a single file. When unpkg is unreachable —
- * some CI and sandboxed egress proxies allow only registry.npmjs.org — fall
- * back to the registry tarball, which every install already depends on. Without
- * the fallback every library reported "no readable type entry", which reads
- * like a corpus problem rather than a network one.
- */
-const tarballCache = new Map();
-
-export function untar(buf) {
-  const files = new Map();
-  let off = 0;
-  while (off + 512 <= buf.length) {
-    const header = buf.subarray(off, off + 512);
-    if (header.every((b) => b === 0)) break;
-    const field = (start, len) => header.subarray(start, start + len).toString('utf8').replace(/\0.*$/s, '');
-    const prefix = field(345, 155);
-    const name = (prefix ? `${prefix}/` : '') + field(0, 100);
-    const size = parseInt(field(124, 12).trim() || '0', 8);
-    const type = field(156, 1);
-    off += 512;
-    if (type === '0' || type === '') files.set(name.replace(/^[^/]+\//, ''), buf.subarray(off, off + size));
-    off += Math.ceil(size / 512) * 512;
-  }
-  return files;
-}
-
-async function packageFile(pkg, version, file) {
-  try {
-    return await text(`https://unpkg.com/${pkg}@${version}/${file}`);
-  } catch {
-    const key = `${pkg}@${version}`;
-    if (!tarballCache.has(key)) {
-      tarballCache.set(
-        key,
-        (async () => {
-          const meta = await json(`https://registry.npmjs.org/${pkg}/${version}`);
-          const r = await fetch(meta.dist.tarball);
-          if (!r.ok) throw new Error(`${r.status} ${meta.dist.tarball}`);
-          const { gunzipSync } = await import('node:zlib');
-          return untar(gunzipSync(Buffer.from(await r.arrayBuffer())));
-        })(),
-      );
-    }
-    const files = await tarballCache.get(key);
-    const hit = files.get(file);
-    if (!hit) throw new Error(`${file} not in ${key}`);
-    return hit.toString('utf8');
-  }
-}
-
-async function exportedNames(pkg, version, entry, depth = 0) {
-  const names = new Set();
-  let complete = true;
-
-  let raw;
-  try {
-    raw = await packageFile(pkg, version, entry);
-  } catch {
-    return { names, complete: false };
-  }
-  const src = stripCommentsForExports(raw);
-
-  for (const m of src.matchAll(
-    /export\s+(?:declare\s+)?(?:const|function|class|enum|let|var)\s+([\w$]+)/g,
-  )) {
-    names.add(m[1]);
-  }
-  for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
-    for (const piece of m[1].split(',')) {
-      const name = piece.trim().split(/\s+as\s+/).pop().replace(/^type\s+/, '').trim();
-      if (name) names.add(name);
-    }
-  }
-  for (const m of src.matchAll(/export\s+(?:declare\s+)?(?:interface|type)\s+([\w$]+)/g)) {
-    names.add(m[1]);
-  }
-
-  // Re-exports that leave the package: the local list can no longer be
-  // exhaustive. @react-navigation/native re-exports most of its surface from
-  // @react-navigation/core, which is why it reported useNavigation as missing.
-  if (hasOffshoreReexport(src)) complete = false;
-
-  if (depth < 1) {
-    for (const m of src.matchAll(/export\s+\*\s+from\s+['"]\.\/([^'"]+)['"]/g)) {
-      const rel = m[1].replace(/\.js$/, '.d.ts');
-      const nested = path.posix.join(path.posix.dirname(entry), rel);
-      const sub = await exportedNames(pkg, version, nested, depth + 1);
-      for (const n of sub.names) names.add(n);
-      if (!sub.complete) complete = false;
-    }
-  }
-  return { names, complete };
-}
-
-/**
- * `msw/native` and `@hookform/resolvers/zod` are subpaths, not packages — the
- * registry 404s on them. Resolve to the publishable root: one leading segment,
- * or two when the name is scoped.
- */
-/** A re-export whose source is another package, not a local path. */
-export function hasOffshoreReexport(src) {
-  return /export\s+(?:\*|\{[^}]*\})\s+from\s+['"][^.'"]/.test(stripCommentsForExports(src));
-}
-
-export function rootPackage(specifier) {
-  const parts = specifier.split('/');
-  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
-}
+const loader = createLoader();
 
 async function inspect(specifier) {
-  const pkg = rootPackage(specifier);
-  const tags = await json(`https://registry.npmjs.org/-/package/${pkg}/dist-tags`);
-  const version = tags.latest;
-  const meta = await json(`https://registry.npmjs.org/${pkg}/${version}`);
-  // Subpath entry points are resolved below from the root package's types field.
-
-  /**
-   * Modern packages declare types in the `exports` map rather than a top-level
-   * `types` field, and subpaths like `msw/native` only appear there. Three
-   * libraries reported "no readable type entry" for exactly this reason.
-   */
-  const subpath = specifier === pkg ? '.' : `./${specifier.slice(pkg.length + 1)}`;
-  const fromExports = [];
-  const collectTypes = (node) => {
-    if (!node) return;
-    if (typeof node === 'string') {
-      if (node.endsWith('.d.ts')) fromExports.push(node);
-      return;
-    }
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'types' || key === 'typings') collectTypes(value);
-      else if (!key.startsWith('.')) collectTypes(value);
-    }
-  };
-  collectTypes(meta.exports?.[subpath] ?? (subpath === '.' ? meta.exports : undefined));
-
-  const entries = [
-    ...fromExports,
-    ...(subpath === '.' ? [meta.types, meta.typings] : []),
-    'lib/typescript/src/index.d.ts',
-    'lib/typescript/index.d.ts',
-    'lib/index.d.ts',
-    'dist/index.d.ts',
-    'index.d.ts',
-  ].filter(Boolean);
-
-  for (const entry of entries) {
-    const { names, complete } = await exportedNames(pkg, version, entry.replace(/^\.\//, ''));
-    if (names.size) return { version, entry, names, complete, peer: meta.peerDependencies ?? {} };
-  }
+  const s = await surfaceOf(loader, specifier);
   return {
-    version,
-    entry: null,
-    names: new Set(),
-    complete: false,
-    peer: meta.peerDependencies ?? {},
+    version: s.version,
+    entry: s.entry,
+    names: new Set([...s.values, ...s.types]),
+    complete: s.complete,
+    peer: s.peer,
   };
 }
+
+/**
+ * Packages whose COMPLETE value surface is vendored into `export_surfaces` by
+ * `--surfaces`. A complete surface is what lets a guard fail on absence — the
+ * trigger guard, the default-import guard and the type-only-construction
+ * guard in scripts/test.mjs all read it. Add a package here, run
+ * `npm run api:refresh -- --surfaces --write`, and its triggers can move from a
+ * "!no complete surface vendored" excuse to a checked attribution.
+ *
+ * Hand-curated surfaces (Reanimated, worklets, expo-notifications, RNTL) are
+ * not regenerated: they carry notes a regeneration would lose.
+ */
+export const GENERATED_SURFACES = [
+  '@react-native-firebase/messaging',
+  '@react-navigation/native',
+  '@react-navigation/native-stack',
+  '@react-navigation/stack',
+  '@react-navigation/bottom-tabs',
+  '@react-navigation/drawer',
+  '@react-navigation/material-top-tabs',
+  'react-native-mmkv',
+];
+
+async function refreshSurfaces() {
+  const libs = GENERATED_SURFACES.filter((l) => !ONLY || l === ONLY);
+  console.log(c.bold(`\n  Export surfaces — ${libs.length} package(s)\n`));
+  const out = {};
+  let failed = 0;
+  for (const lib of libs) {
+    let s;
+    try {
+      s = await surfaceOf(loader, lib);
+    } catch (err) {
+      console.log(`  ${c.yellow('?')} ${lib} ${c.dim(`— could not check (${err.message})`)}`);
+      failed++;
+      continue;
+    }
+    if (!s.complete || !s.values.size) {
+      // Never vendor a partial list as complete: the guards fail on absence.
+      console.log(`  ${c.yellow('?')} ${lib}@${s.version} ${c.dim('— surface not fully readable, not written')}`);
+      failed++;
+      continue;
+    }
+    console.log(
+      `  ${c.green('✓')} ${lib}@${s.version} ${c.dim(`${s.values.size} values, ${s.types.size} type-only`)}` +
+        (s.followed.length ? c.dim(`  via ${s.followed.join(', ')}`) : ''),
+    );
+    out[lib] = {
+      version_checked: s.version,
+      checked_on: new Date().toISOString().slice(0, 10),
+      type_entry: s.entry,
+      generated: true,
+      ...(s.followed.length ? { includes_reexports_from: s.followed } : {}),
+      exports: [...s.values].sort(),
+      type_only_exports: [...s.types].sort(),
+    };
+  }
+  if (WRITE) {
+    const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+    // Keep human notes (`$`-prefixed keys) across regenerations; everything
+    // else is replaced, so a stale name cannot survive a version move.
+    const prior = snapshot.export_surfaces ?? {};
+    for (const [lib, entry] of Object.entries(out)) {
+      const notes = Object.fromEntries(Object.entries(prior[lib] ?? {}).filter(([k]) => k.startsWith('$')));
+      out[lib] = { ...entry, ...notes };
+    }
+    snapshot.export_surfaces = { ...prior, ...out };
+    fs.writeFileSync(SNAPSHOT, `${JSON.stringify(snapshot, null, 2)}\n`);
+    console.log(c.dim(`\n  written to ${path.relative(ROOT, SNAPSHOT)}\n`));
+  } else {
+    console.log(c.dim('\n  report only — pass --write to update the snapshot\n'));
+  }
+  process.exit(failed ? 1 : 0);
+}
+
 
 /* ------------------------------------------------------------------ *
  * Report
@@ -329,7 +232,7 @@ function isMain() {
 }
 
 if (isMain()) {
-  await main();
+  await (SURFACES ? refreshSurfaces() : main());
 }
 
 async function main() {

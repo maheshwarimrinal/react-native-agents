@@ -15,12 +15,17 @@ The single most common structural bug in React Native push.
 
 ```ts
 // index.js — module scope, before AppRegistry.registerComponent
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 
-messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+setBackgroundMessageHandler(getMessaging(), async (remoteMessage) => {
   await handleDataMessage(remoteMessage);
 });
 ```
+
+The snippets here use React Native Firebase's modular API, the only one it ships since v26: the
+package has no default export, so `import messaging from '@react-native-firebase/messaging'` and
+`messaging().onMessage(...)` stop compiling on upgrade. Each call takes the instance from
+`getMessaging()` as its first argument. A project on v25 or earlier can use either form.
 
 Registered inside a component or a `useEffect`, it does not exist when the app is killed — which is
 precisely the case it was written for. The app appears to work in testing, because testing is
@@ -33,7 +38,7 @@ get notifications when the app is closed", this is why — and it is working as 
 
 ```ts
 useEffect(() => {
-  const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+  const unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
     await notifee.displayNotification({
       title: remoteMessage.notification?.title,
       body: remoteMessage.notification?.body,
@@ -65,7 +70,7 @@ it will not wake the app.
 ## Token refresh
 
 ```ts
-useEffect(() => messaging().onTokenRefresh((token) => syncToken(token)), []);
+useEffect(() => onTokenRefresh(getMessaging(), (token) => syncToken(token)), []);
 ```
 
 Tokens rotate — on reinstall, on restore to a new device, on data clear, and at the OS's
@@ -79,10 +84,10 @@ overwriting one with the other silently disables push on the first device.
 
 ```ts
 // App in background, user taps
-messaging().onNotificationOpenedApp((msg) => navigateFrom(msg));
+onNotificationOpenedApp(getMessaging(), (msg) => navigateFrom(msg));
 
 // App was killed, launched by the tap — must be checked explicitly
-messaging().getInitialNotification().then((msg) => { if (msg) navigateFrom(msg); });
+getInitialNotification(getMessaging()).then((msg) => { if (msg) navigateFrom(msg); });
 ```
 
 `getInitialNotification` is the one people forget. Without it, tapping a notification on a killed

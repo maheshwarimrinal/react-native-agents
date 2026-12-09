@@ -827,45 +827,133 @@ test('quoted peer-dependency windows match the registry', () => {
   assert(offenders.length === 0, `peer window mismatch:\n    ${offenders.join('\n    ')}`);
 });
 
+const { loadSurfaces, inventedNamedImports, missingDefaultImports, constructedTypes } = await import(
+  path.join(ROOT, 'scripts/lib/api-guards.mjs')
+);
+const SURFACES = loadSurfaces(LIB_VERSIONS);
+const CORPUS_DOCS = agents.flatMap((a) => [
+  { name: `${a.id}/agent.md`, text: a.body },
+  ...a.references.map((r) => ({ name: `${a.id}/${r.slug}.md`, text: r.content })),
+]);
+
 test('no imports of exports a library does not have', () => {
   /**
    * The same class as the invented prop, one level up: naming an export that
-   * does not exist. Verified for the two libraries whose full export list is
-   * recorded in the snapshot — a library without ground truth is skipped rather
-   * than guessed at.
+   * does not exist. Checked against every complete surface in
+   * `export_surfaces` — a library without one is skipped rather than guessed at.
    */
-  const surfaces = {
-    'react-native-reanimated': new Set(
-      LIB_VERSIONS.libraries['react-native-reanimated'].exports_4_8_1,
-    ),
-    'react-native-worklets': new Set(
-      LIB_VERSIONS.libraries['react-native-worklets'].exports_0_14_1,
-    ),
-  };
-
-  const offenders = [];
-  const docs = [];
-  for (const a of agents) {
-    docs.push({ name: `${a.id}/agent.md`, text: a.body });
-    for (const r of a.references) docs.push({ name: `${a.id}/${r.slug}.md`, text: r.content });
-  }
-
-  for (const { name, text } of docs) {
-    for (const m of text.matchAll(
-      /import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]/g,
-    )) {
-      const surface = surfaces[m[2]];
-      if (!surface) continue;
-      for (const raw of m[1].split(',')) {
-        const named = raw.trim().split(/\s+as\s+/)[0].replace(/^type\s+/, '').trim();
-        // Types are exported separately and are not in the value list.
-        if (!named || /^[A-Z][A-Za-z]*(Props|Config|Value|Type|Info|Options)$/.test(named)) continue;
-        if (!surface.has(named)) offenders.push(`${name}: ${m[2]} has no export "${named}"`);
-      }
-    }
-  }
-
+  const offenders = inventedNamedImports(CORPUS_DOCS, SURFACES);
   assert(offenders.length === 0, `invented exports:\n    ${offenders.join('\n    ')}`);
+});
+
+test('no default imports from packages that have no default export', () => {
+  const offenders = missingDefaultImports(CORPUS_DOCS, SURFACES);
+  assert(offenders.length === 0, `missing default exports:\n    ${offenders.join('\n    ')}`);
+});
+
+test('nothing constructs a name its package exports only as a type', () => {
+  const offenders = constructedTypes(CORPUS_DOCS, SURFACES);
+  assert(offenders.length === 0, `type-only constructions:\n    ${offenders.join('\n    ')}`);
+});
+
+test('the export-surface guards fail on the mistakes they exist for', () => {
+  // Each guard run over the exact snippet that shipped. A guard never seen to
+  // fail has not been shown to work.
+  const doc = (text) => [{ name: 'planted.md', text: '```ts\n' + text + '\n```' }];
+
+  assert(
+    missingDefaultImports(doc("import messaging from '@react-native-firebase/messaging';"), SURFACES).length === 1,
+    'the namespaced RNFB default import must be rejected',
+  );
+  assert(
+    missingDefaultImports(doc("import { getMessaging } from '@react-native-firebase/messaging';"), SURFACES).length === 0,
+    'the modular import must pass',
+  );
+  assert(
+    constructedTypes(doc("const storage = new MMKV({ id: 'secure' });"), SURFACES).length === 1,
+    '`new MMKV(` must be rejected against react-native-mmkv 4',
+  );
+  assert(
+    constructedTypes(doc("const storage = createMMKV({ id: 'secure' });"), SURFACES).length === 0,
+    '`createMMKV(` must pass',
+  );
+  assert(
+    inventedNamedImports(doc("import { useNavigaton } from '@react-navigation/native';"), SURFACES).length === 1,
+    'a misspelled React Navigation hook must be rejected',
+  );
+  assert(
+    inventedNamedImports(
+      doc("import { useNavigation, CommonActions, type NavigationProp } from '@react-navigation/native';"),
+      SURFACES,
+    ).length === 0,
+    'names re-exported from @react-navigation/core and /routers, and types, must pass',
+  );
+  assert(
+    inventedNamedImports(doc("import { MMKV } from 'react-native-mmkv';"), SURFACES).length === 0,
+    'a type-only export is still a valid import',
+  );
+});
+
+test('generated export surfaces are complete enough to fail on absence', () => {
+  // A surface is only allowed to justify a failure if it was generated whole.
+  // These floors catch a regeneration that silently lost a re-export chain —
+  // @react-navigation/native without core is ~19 names, not ~60.
+  const floors = {
+    '@react-navigation/native': ['useNavigation', 'useRoute', 'NavigationContainer', 'CommonActions', 'StackActions'],
+    '@react-native-firebase/messaging': ['getMessaging', 'onMessage', 'setBackgroundMessageHandler'],
+    'react-native-mmkv': ['createMMKV', 'useMMKVString'],
+  };
+  for (const [pkg, must] of Object.entries(floors)) {
+    const s = SURFACES.get(pkg);
+    assert(s?.generated, `${pkg}: expected a generated surface`);
+    for (const n of must) assert(s.values.has(n), `${pkg}@${s.version}: surface lost "${n}"`);
+  }
+});
+
+await testAsync('the tarball export reader classifies what it reads', async () => {
+  const { readExportStatements, maxSatisfying, resolveLocal, untarDeclarations } = await import(
+    path.join(ROOT, 'scripts/lib/exports.mjs')
+  );
+
+  const st = readExportStatements(
+    [
+      "export type { MMKV } from './specs/MMKV.nitro';",
+      "export { createMMKV } from './createMMKV/createMMKV';",
+      "export { type LinkProps, useLinkProps } from './useLinkProps.js';",
+      'interface Local {}',
+      'declare const local: number;',
+      'export { Local, local };',
+      'export declare class PrivateValueStore {}',
+      "export { default } from './namespaced';",
+      "export * from './types.js';",
+      "export * from '@react-navigation/core';",
+    ].join('\n'),
+  );
+  for (const v of ['createMMKV', 'useLinkProps', 'local', 'PrivateValueStore', 'default']) {
+    assert(st.values.has(v), `"${v}" should read as a value`);
+  }
+  for (const t of ['MMKV', 'LinkProps', 'Local']) assert(st.types.has(t), `"${t}" should read as a type`);
+  assert(st.local.length === 1 && st.offshore.length === 1, 'star re-exports split into local and offshore');
+
+  const files = new Map([['lib/a/index.d.ts', ''], ['lib/b.d.ts', '']]);
+  assert(resolveLocal(files, 'lib/index.d.ts', './b.js') === 'lib/b.d.ts', '.js resolves to .d.ts');
+  assert(resolveLocal(files, 'lib/index.d.ts', './a') === 'lib/a/index.d.ts', 'a directory resolves to index');
+
+  const versions = ['7.24.0', '7.25.1', '8.0.0', '7.26.0-rc.1'];
+  assert(maxSatisfying(versions, '^7.25.1') === '7.25.1', 'caret stays in the major and skips prereleases');
+  assert(maxSatisfying(versions, '7.24.0') === '7.24.0', 'exact');
+  assert(maxSatisfying(versions, '>=1 <2') === null, 'an unsupported range is refused, not guessed');
+
+  // A real ustar entry under package/, gzipped.
+  const zlib = await import('node:zlib');
+  const header = Buffer.alloc(512);
+  const body = Buffer.from('export declare const x: 1;\n');
+  header.write('package/lib/index.d.ts', 0);
+  header.write(body.length.toString(8).padStart(11, '0'), 124);
+  header.write('0', 156);
+  const tar = Buffer.concat([header, body, Buffer.alloc(512 - body.length), Buffer.alloc(1024)]);
+  const out = untarDeclarations(zlib.gzipSync(tar));
+  assert(out.get('lib/index.d.ts')?.includes('const x'), 'the leading package/ directory is stripped');
 });
 
 test('every claimed import is either verified or explicitly unverified', () => {
@@ -994,8 +1082,8 @@ test('every identifier-shaped trigger names an API that exists', () => {
    * failure go away — if a trigger stopped being checkable, that is the finding.
    */
   assert(
-    checked >= 30,
-    `only ${checked} triggers were checked against a real export surface (floor is 30) — has a surface been dropped, or a trigger excused into a "!reason"?`,
+    checked >= 38,
+    `only ${checked} triggers were checked against a real export surface (floor is 38) — has a surface been dropped, or a trigger excused into a "!reason"?`,
   );
 });
 

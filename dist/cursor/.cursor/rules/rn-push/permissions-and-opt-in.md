@@ -23,7 +23,7 @@ prompt is a formality.
 // Your own screen first — this one is repeatable. The system one is not.
 const wants = await showValueExplainer();
 if (wants) {
-  await messaging().requestPermission();
+  await requestNotifications(['alert', 'badge', 'sound']); // react-native-permissions
 }
 ```
 
@@ -42,8 +42,12 @@ looks like a device-specific bug.
 ## Check status, do not assume
 
 ```ts
-const status = await messaging().hasPermission();
+const { status } = await checkNotifications(); // react-native-permissions
 ```
+
+React Native Firebase marked its own `requestPermission` / `hasPermission` for removal in v25 and
+points to react-native-permissions or expo-notifications instead; they still work today, and a
+project already calling them is not broken.
 
 Three states matter and they are not interchangeable: **not yet asked**, **granted**, **denied**.
 Code that treats "not granted" as "ask again" will call a request that silently does nothing on iOS

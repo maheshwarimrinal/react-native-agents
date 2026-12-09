@@ -133,7 +133,7 @@ const pending = useRef<PushTarget | null>(null);
 const [navReady, setNavReady] = useState(false);
 
 useEffect(() => {
-  messaging().getInitialNotification().then((msg) => {
+  getInitialNotification(getMessaging()).then((msg) => {
     if (msg) pending.current = toTarget(msg.data);
   });
 }, []);
@@ -223,12 +223,17 @@ The single most common structural bug in React Native push.
 
 ```ts
 // index.js — module scope, before AppRegistry.registerComponent
-import messaging from '@react-native-firebase/messaging';
+import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 
-messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+setBackgroundMessageHandler(getMessaging(), async (remoteMessage) => {
   await handleDataMessage(remoteMessage);
 });
 ```
+
+The snippets here use React Native Firebase's modular API, the only one it ships since v26: the
+package has no default export, so `import messaging from '@react-native-firebase/messaging'` and
+`messaging().onMessage(...)` stop compiling on upgrade. Each call takes the instance from
+`getMessaging()` as its first argument. A project on v25 or earlier can use either form.
 
 Registered inside a component or a `useEffect`, it does not exist when the app is killed — which is
 precisely the case it was written for. The app appears to work in testing, because testing is
@@ -241,7 +246,7 @@ get notifications when the app is closed", this is why — and it is working as 
 
 ```ts
 useEffect(() => {
-  const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+  const unsubscribe = onMessage(getMessaging(), async (remoteMessage) => {
     await notifee.displayNotification({
       title: remoteMessage.notification?.title,
       body: remoteMessage.notification?.body,
@@ -273,7 +278,7 @@ it will not wake the app.
 ## Token refresh
 
 ```ts
-useEffect(() => messaging().onTokenRefresh((token) => syncToken(token)), []);
+useEffect(() => onTokenRefresh(getMessaging(), (token) => syncToken(token)), []);
 ```
 
 Tokens rotate — on reinstall, on restore to a new device, on data clear, and at the OS's
@@ -287,10 +292,10 @@ overwriting one with the other silently disables push on the first device.
 
 ```ts
 // App in background, user taps
-messaging().onNotificationOpenedApp((msg) => navigateFrom(msg));
+onNotificationOpenedApp(getMessaging(), (msg) => navigateFrom(msg));
 
 // App was killed, launched by the tap — must be checked explicitly
-messaging().getInitialNotification().then((msg) => { if (msg) navigateFrom(msg); });
+getInitialNotification(getMessaging()).then((msg) => { if (msg) navigateFrom(msg); });
 ```
 
 `getInitialNotification` is the one people forget. Without it, tapping a notification on a killed
@@ -340,7 +345,7 @@ prompt is a formality.
 // Your own screen first — this one is repeatable. The system one is not.
 const wants = await showValueExplainer();
 if (wants) {
-  await messaging().requestPermission();
+  await requestNotifications(['alert', 'badge', 'sound']); // react-native-permissions
 }
 ```
 
@@ -359,8 +364,12 @@ looks like a device-specific bug.
 ## Check status, do not assume
 
 ```ts
-const status = await messaging().hasPermission();
+const { status } = await checkNotifications(); // react-native-permissions
 ```
+
+React Native Firebase marked its own `requestPermission` / `hasPermission` for removal in v25 and
+points to react-native-permissions or expo-notifications instead; they still work today, and a
+project already calling them is not broken.
 
 Three states matter and they are not interchangeable: **not yet asked**, **granted**, **denied**.
 Code that treats "not granted" as "ask again" will call a request that silently does nothing on iOS
@@ -531,7 +540,7 @@ Push failures are located, not reasoned about. Walk the chain and find the last 
 **1 — Permission.** Not "we call requestPermission" — the current status.
 
 ```ts
-const settings = await messaging().hasPermission();
+const settings = await hasPermission(getMessaging());
 console.log('authorization status:', settings);
 ```
 
@@ -541,7 +550,7 @@ grants nothing.
 **2 — Token exists.**
 
 ```ts
-const token = await messaging().getToken();
+const token = await getToken(getMessaging());
 console.log('token:', token);
 ```
 
