@@ -155,7 +155,7 @@ Seven agents are deliberately excluded from pull-request routing — **Doctor, B
 
 Routing is narrow on purpose. A typical UI change reaches about three agents, not twenty-five — signals are scoped so that adding specialists does not raise the cost of an ordinary pull request.
 
-25 playbooks and 133 reference documents. Knowledge is verified through React Native 0.87 and Expo SDK 57; always verify version-specific advice against your project.
+25 playbooks and 133 reference documents. Knowledge is verified through React Native 0.88 and Expo SDK 58; always verify version-specific advice against your project.
 
 ## How the advice is kept honest
 

@@ -150,14 +150,66 @@ export function stripCommentsForExports(src) {
  * a missing name proves nothing. Callers must not report absence when the
  * picture is incomplete.
  */
+/**
+ * Read one file of a published package.
+ *
+ * unpkg first, because it fetches a single file. When unpkg is unreachable —
+ * some CI and sandboxed egress proxies allow only registry.npmjs.org — fall
+ * back to the registry tarball, which every install already depends on. Without
+ * the fallback every library reported "no readable type entry", which reads
+ * like a corpus problem rather than a network one.
+ */
+const tarballCache = new Map();
+
+export function untar(buf) {
+  const files = new Map();
+  let off = 0;
+  while (off + 512 <= buf.length) {
+    const header = buf.subarray(off, off + 512);
+    if (header.every((b) => b === 0)) break;
+    const field = (start, len) => header.subarray(start, start + len).toString('utf8').replace(/\0.*$/s, '');
+    const prefix = field(345, 155);
+    const name = (prefix ? `${prefix}/` : '') + field(0, 100);
+    const size = parseInt(field(124, 12).trim() || '0', 8);
+    const type = field(156, 1);
+    off += 512;
+    if (type === '0' || type === '') files.set(name.replace(/^[^/]+\//, ''), buf.subarray(off, off + size));
+    off += Math.ceil(size / 512) * 512;
+  }
+  return files;
+}
+
+async function packageFile(pkg, version, file) {
+  try {
+    return await text(`https://unpkg.com/${pkg}@${version}/${file}`);
+  } catch {
+    const key = `${pkg}@${version}`;
+    if (!tarballCache.has(key)) {
+      tarballCache.set(
+        key,
+        (async () => {
+          const meta = await json(`https://registry.npmjs.org/${pkg}/${version}`);
+          const r = await fetch(meta.dist.tarball);
+          if (!r.ok) throw new Error(`${r.status} ${meta.dist.tarball}`);
+          const { gunzipSync } = await import('node:zlib');
+          return untar(gunzipSync(Buffer.from(await r.arrayBuffer())));
+        })(),
+      );
+    }
+    const files = await tarballCache.get(key);
+    const hit = files.get(file);
+    if (!hit) throw new Error(`${file} not in ${key}`);
+    return hit.toString('utf8');
+  }
+}
+
 async function exportedNames(pkg, version, entry, depth = 0) {
   const names = new Set();
   let complete = true;
-  const base = `https://unpkg.com/${pkg}@${version}/`;
 
   let raw;
   try {
-    raw = await text(base + entry);
+    raw = await packageFile(pkg, version, entry);
   } catch {
     return { names, complete: false };
   }

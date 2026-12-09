@@ -3,33 +3,35 @@
   "version": "1.5.0",
   "knowledge": {
     "$comment": "Freshness metadata for the React Native knowledge in agents/ and shared/. This is the single source of truth for 'what have we actually checked?'. The scheduled freshness workflow compares these against the live npm registry and opens an issue when they fall behind. Update `last_verified` only after genuinely reviewing the affected references — bumping the date without reading is worse than leaving it stale, because it launders an unchecked claim as a verified one.",
-    "last_verified": "2026-08-12",
+    "last_verified": "2026-12-09",
     "reactNative": {
-      "verified_through": "0.87",
+      "verified_through": "0.88",
       "min_supported": "0.76",
-      "notes": "New Architecture default since 0.76. Legacy bridge removed in 0.82. Hermes V1 default since 0.84. Advice for <0.76 is treated as legacy and must be called out explicitly rather than assumed."
+      "notes": "New Architecture default since 0.76. Legacy architecture can no longer be enabled since 0.82 (newArchEnabled=false removed). Hermes V1 default since 0.84. 0.87 made the Strict TypeScript API the default and removed InteractionManager. 0.88 (2026-10-15 on npm) is declared non-breaking: React 19.3.0, Metro >=0.87.1, web-based event dispatching on by default, fontVariationSettings, iOS SceneDelegate support (required when building with the iOS 27 SDK), InitializeCore deprecated for react-native/setup-env, iOS InputAccessoryView deprecated. 0.89.0 was published 2026-12-09 and is NOT reviewed here. Advice for <0.76 is treated as legacy and must be called out explicitly rather than assumed.",
+      "verified_against": "react-native CHANGELOG.md (v0.88.0-v0.88.1), the 0.88 release post, and the published 0.88.2 tarball (types_generated/ and types_DEPRECATED/)."
     },
     "expo": {
-      "verified_through": "57",
+      "verified_through": "58",
       "min_supported": "54",
-      "notes": "SDK 57 released 2026-06-30. Roughly three SDKs per year."
+      "notes": "SDK 58 released 2026-10-15 on React Native 0.88 (SDK 57 shipped RN 0.86). Node ^22.13 / ^24.3 / >=26. SDK 58 changes worth knowing: scene-based iOS lifecycle (prebuild generates SceneDelegate.swift), R8 on by default for Android release builds, Expo CLI sets NODE_ENV per command, File.write() in expo-file-system is now async, libSQL removed from expo-sqlite, foreground notifications shown by default. Roughly three SDKs per year.",
+      "verified_against": "expo.dev/changelog/sdk-58 and the npm registry (expo latest 58.1.2 on 2026-12-09)."
     },
     "react": {
-      "verified_through": "19.2",
-      "notes": "Concurrent features, React Compiler, and `use()` are all in scope."
+      "verified_through": "19.3",
+      "notes": "Concurrent features, React Compiler, and `use()` are all in scope. 19.3 (synced into RN 0.88) has no breaking changes; <ViewTransition> and Fragment refs went stable but ViewTransition is DOM-only — React says RN support is still in progress, so do not recommend it in a React Native app."
     },
     "libraries": {
       "$comment": "Third-party libraries whose API the agents quote concretely. Tracked separately from the platform because they move on their own schedule, and because payments guidance went stale across three review rounds while the React Native version above was current.",
       "react-native-iap": {
         "package": "react-native-iap",
-        "verified_through": "16.6.1",
-        "verified_on": "2026-09-20",
-        "latest_on_registry": "16.6.2",
+        "verified_through": "17.6.2",
+        "verified_on": "2026-12-09",
+        "latest_on_registry": "17.6.2",
         "used_by": [
           "rn-payments"
         ],
-        "notes": "v14 is a hard break, not a deprecation: getProducts, getSubscriptions, requestSubscription, getPurchaseHistory, clearProductsIOS, flushFailedPurchasesCachedAsPendingAndroid and setup were removed. StoreKit 2 (iOS 15+), RN 0.71+. Error codes moved to the unified ErrorCode enum, so the old 'E_USER_CANCELLED' string silently stops matching. The v14 call signatures are UNCHANGED at 16.6.0 — requestPurchase({request:{apple,google},type}), finishTransaction({purchase,isConsumable}) and the google.subscriptionOffers requirement all still hold — so v14 code does not break on upgrade the way v13 code broke on v14. What changed sits around the API: react-native-nitro-modules is a required PEER dependency, a missing peer being a build failure rather than a runtime one, and its range MOVED inside the 16.6 line (^0.36.5 at 16.6.0, >=0.36.5 at 16.6.2, which also added optional @amazon-devices/* Kepler peers) so the installed version must be read rather than quoted; the package moved to the hyodotdev/openiap monorepo with docs at openiap.dev; Play Billing 8.2.0+/9.1.0+ surface (billing programs, external offers, Billing Choice) was added beyond the Billing 7 floor v14 targeted; presentCodeRedemptionSheetIOS and openRedeemOfferCodeAndroid are deprecated in favour of openRedeemOfferCode, slated for removal in OpenIAP 4.0. fetchProducts' `type` is optional and defaults to 'in-app' ('all' is also valid). purchase-flow.md carries the v13->v14 and v14->v16 tables.",
-        "verified_against": "published type definitions for 16.6.1, diffed against 16.6.0 and 16.5.1. Every call signature documented here is identical across all three: requestPurchase/finishTransaction/fetchProducts, and the openRedeemOfferCodeAndroid/presentCodeRedemptionSheetIOS deprecations. The 16.6 line is additive — getUserFriendlyErrorMessage at 16.6.0. The one thing that did move is metadata rather than API: the nitro peer range at 16.6.2. Registry latest was 16.6.2 on the day this was written, one patch past the types read here; treat the signatures as verified and the version number as perishable."
+        "notes": "v14 is a hard break, not a deprecation: getProducts, getSubscriptions, requestSubscription, getPurchaseHistory, clearProductsIOS, flushFailedPurchasesCachedAsPendingAndroid and setup were removed. StoreKit 2 (iOS 15+), RN 0.71+. Error codes moved to the unified ErrorCode enum, so the old 'E_USER_CANCELLED' string silently stops matching. The v14 call signatures are UNCHANGED at 17.6.2 — requestPurchase({request:{apple,google},type}), finishTransaction({purchase,isConsumable}) and the google.subscriptionOffers requirement all still hold. v17.0.0 is a major because it REMOVED presentCodeRedemptionSheetIOS and openRedeemOfferCodeAndroid (deprecated through 16.x) — use openRedeemOfferCode — and added a required storeId field to purchases (PurchaseCommon/PurchaseIOS/PurchaseAndroid) plus a StoreIds constant for multi-store builds. 17.x additions: verifyAppOwnership, openExternalPurchaseLink / isExternalPurchaseLinkAvailable, showAlternativeBillingOnlyInformationDialogAndroid, createPurchaseFlow, ErrorCode.PurchaseInProgress. react-native-nitro-modules is still a required PEER (>=0.36.5 at 17.6.2, unchanged since 16.6.2) and a missing peer is a build failure; optional @amazon-devices/* Kepler peers still declared. Podspec floor unchanged at iOS 15. The package lives in the hyodotdev/openiap monorepo with docs at openiap.dev; Play Billing 8.2.0+/9.1.0+ surface (billing programs, external offers, Billing Choice) remains. fetchProducts' `type` is optional and defaults to 'in-app' ('all' is also valid). purchase-flow.md carries the v13->v14, v14->v16 and v16->v17 tables.",
+        "verified_against": "published type definitions (lib/typescript/src/index.d.ts and types.d.ts) for 17.6.2 and 17.0.0, diffed against 16.6.2. requestPurchase, finishTransaction, fetchProducts, getAvailablePurchases, initConnection, endConnection and restorePurchases keep the same declarations; RequestPurchaseProps and MutationFinishTransactionArgs are unchanged. The only removals across the 16->17 boundary are presentCodeRedemptionSheetIOS and openRedeemOfferCodeAndroid. No release notes for 17.x were readable (the old hyochan.github.io blog stops at 14.7), so a behavioural change the types do not express is not captured."
       }
     },
     "reanimated": {
@@ -40,9 +42,9 @@
       "used_by": [
         "rn-animation"
       ],
-      "notes": "New Architecture ONLY — Paper dropped. There is NO single React Native floor: support is a moving window per Reanimated minor, and newer minors DROP older RN versions. The package DECLARES its window in peerDependencies — read that for the exact version rather than quoting a table from memory. Verified against the npm registry 2026-09-09: latest was 4.6.0, peerDependencies react-native '0.83 - 0.87' and react-native-worklets '0.12.x'; 4.1.0 declared react-native '*' and worklets '>=0.5.0', so the window TIGHTENED between those two releases. 4.7.0 exists only as a nightly dist-tag, never as a release. Always read the official compatibility table, or compatibility.json inside the installed package — the table assumes the latest patch of each minor. Worklets moved to a separate react-native-worklets package; Babel plugin renamed react-native-reanimated/plugin -> react-native-worklets/plugin. Threading functions renamed AND un-curried: runOnJS -> scheduleOnRN(fn, args), runOnUI -> scheduleOnUI, executeOnUIRuntimeSync -> runOnUISync, runOnRuntime -> scheduleOnRuntime, makeShareableCloneRecursive -> createSerializable. REMOVED: useAnimatedGestureHandler, useWorkletCallback (gorhom/bottom-sheet needs >=5.1.8), combineTransition, react-native-v8 support. withSpring: rest thresholds -> single relative energyThreshold; duration is PERCEPTUAL (actual 1.5x); defaults changed (Reanimated3DefaultSpringConfig). useScrollViewOffset -> useScrollOffset. addWhitelisted*Props are no-ops. useAnimatedKeyboard deprecated. Shared Element Transitions experimental. New in 4: CSS animations/transitions. THREAD MODEL: the 'worklet' directive only makes a function serializable — the scheduling API decides placement, and useAnimatedStyle's callback runs on the JS thread first and then the UI thread (hence global._WORKLET). Gesture callbacks can be configured to run on JS. Captured props/state are NOT frozen forever: the hooks re-create their worklet when inferred dependencies change, so React-driven values refresh. Shared values are required for changes driven from the UI thread BETWEEN renders. Real staleness comes from a worklet pinned by an empty/incomplete dependency array.",
-      "versions_verified_on": "2026-09-09",
-      "versions_verified_against": "npm registry peerDependencies for react-native-reanimated 4.1.0 and 4.6.0, plus dist-tags"
+      "notes": "New Architecture ONLY — Paper dropped. There is NO single React Native floor: support is a moving window per Reanimated minor, and newer minors DROP older RN versions. The package DECLARES its window in peerDependencies — read that for the exact version rather than quoting a table from memory. Verified against the npm registry 2026-12-09: latest is 4.8.1, peerDependencies react-native '0.87 - 0.89' and react-native-worklets '0.14.x'. 4.7.x (released 2026-09-18) declares react-native '0.86 - 0.88' and worklets '0.13.x'; 4.6.0 declared '0.83 - 0.87' and '0.12.x'; 4.1.0 declared react-native '*' and worklets '>=0.5.0'. The window moves forward by one RN minor per Reanimated minor and drops the oldest — so 4.8 no longer supports RN 0.86, and an app on RN 0.86 must stay on 4.7.x. Always read the official compatibility table, or compatibility.json inside the installed package — the table assumes the latest patch of each minor. Worklets moved to a separate react-native-worklets package; Babel plugin renamed react-native-reanimated/plugin -> react-native-worklets/plugin. Threading functions renamed AND un-curried: runOnJS -> scheduleOnRN(fn, args), runOnUI -> scheduleOnUI, executeOnUIRuntimeSync -> runOnUISync, runOnRuntime -> scheduleOnRuntime, makeShareableCloneRecursive -> createSerializable. REMOVED: useAnimatedGestureHandler, useWorkletCallback (gorhom/bottom-sheet needs >=5.1.8), combineTransition, react-native-v8 support. withSpring: rest thresholds -> single relative energyThreshold; duration is PERCEPTUAL (actual 1.5x); defaults changed (Reanimated3DefaultSpringConfig). useScrollViewOffset -> useScrollOffset. addWhitelisted*Props are no-ops. useAnimatedKeyboard deprecated. Shared Element Transitions experimental. New in 4: CSS animations/transitions. THREAD MODEL: the 'worklet' directive only makes a function serializable — the scheduling API decides placement, and useAnimatedStyle's callback runs on the JS thread first and then the UI thread (hence global._WORKLET). Gesture callbacks can be configured to run on JS. Captured props/state are NOT frozen forever: the hooks re-create their worklet when inferred dependencies change, so React-driven values refresh. Shared values are required for changes driven from the UI thread BETWEEN renders. Real staleness comes from a worklet pinned by an empty/incomplete dependency array.",
+      "versions_verified_on": "2026-12-09",
+      "versions_verified_against": "npm registry peerDependencies for react-native-reanimated 4.1.0, 4.6.0, 4.7.0, 4.7.2, 4.8.0 and 4.8.1, react-native-worklets 0.13.2 and 0.14.1, plus dist-tags"
     },
     "yarnBerry": {
       "$comment": "Recorded because 'Yarn workspaces = hoisted' was true of Classic and wrong for Berry, and the monorepo agent stated it flatly.",
@@ -70,10 +72,21 @@
       "on_stale": "If last_verified is older than review_window_days, CI warns; it does not fail the build, because stale-but-honest is better than a forced bump."
     },
     "$agentsVerified_note": "Per-agent verification dates. An agent absent from this map has never been verified individually — which is different from stale, and is reported as such. Only add a date after actually reviewing that agent's references against upstream sources; a date added without reading launders an unchecked claim, which is the failure the freshness job exists to prevent.",
+    "$agentsVerified_scope_2026_12_09": "What the 2026-12-09 dates cover: every version-specific claim the freshness job lists for that agent, each checked against a named primary source (react-native CHANGELOG and published tarballs, npm registry peerDependencies and type definitions, expo.dev/changelog and docs.expo.dev, developer.android.com, react.dev), plus a sweep of every agent for APIs that React Native 0.85-0.88 and Expo SDK 58 removed or deprecated. It is not a line-by-line re-read of every reference. That sweep corrected: setAccessibilityFocus (deprecated since 0.85, previously called un-deprecated), InteractionManager (removed in 0.87, previously recommended by rn-performance), StatusBar backgroundColor/translucent (removed in 0.87, previously recommended by rn-platform-parity, which is NOT dated here because the rest of it was not reviewed), R8 'on by default in release templates' (false for the bare template), and the SDK 56 On-demand Filesystem description in rn-monorepo.",
     "agentsVerified": {
-      "rn-animation": "2026-09-09",
-      "rn-payments": "2026-09-20",
-      "rn-ui-accessibility": "2026-09-09"
+      "rn-animation": "2026-12-09",
+      "rn-background": "2026-12-09",
+      "rn-code-quality": "2026-12-09",
+      "rn-debug": "2026-12-09",
+      "rn-doctor": "2026-12-09",
+      "rn-monorepo": "2026-12-09",
+      "rn-native-modules": "2026-12-09",
+      "rn-payments": "2026-12-09",
+      "rn-performance": "2026-12-09",
+      "rn-release": "2026-12-09",
+      "rn-security": "2026-12-09",
+      "rn-ui-accessibility": "2026-12-09",
+      "rn-upgrade": "2026-12-09"
     }
   },
   "agents": [
@@ -874,7 +887,9 @@
         "acknowledgepurchase",
         "verifypurchase",
         "verifyreceipt",
-        "expo-in-app-purchases"
+        "expo-in-app-purchases",
+        "redeemoffercode",
+        "presentcoderedemptionsheet"
       ],
       "globs": [
         "**/*.{ts,tsx,js,jsx}",
@@ -1537,7 +1552,9 @@
         "breaking change",
         "deprecated",
         "upgrade helper",
-        "react native version"
+        "react native version",
+        "interactionmanager",
+        "initializecore"
       ],
       "globs": [
         "**/package.json",
@@ -1580,5 +1597,5 @@
       ]
     }
   ],
-  "sharedContextChars": 9763
+  "sharedContextChars": 10378
 }

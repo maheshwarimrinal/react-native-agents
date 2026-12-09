@@ -16,7 +16,7 @@ Every entry produces **no error and no warning**. The code is correct. The behav
 | `overScrollMode` | n/a | Configurable | Cosmetic |
 | Date picker | Wheel, inline or modal | Material dialog | Layout assumptions break |
 | Permissions | One prompt, ever | Re-promptable; rationale flow | Feature silently unusable |
-| Status bar | `barStyle`, translucent by default | `backgroundColor`, `translucent` opt-in | Unreadable status text |
+| Status bar | `barStyle`, content behind it | Same on RN 0.87+ (edge-to-edge; `backgroundColor`/`translucent` removed). Below 0.87: `translucent` opt-in | Header under the clock; unreadable status text |
 | Modals | Sheet presentation styles | Full screen | Different dismissal affordance |
 | Haptics | Taptic engine | Vibration API | Feature absent, not broken |
 | Deep links | Universal Links, `associatedDomains` | App Links, `assetlinks.json` | Link opens the browser |

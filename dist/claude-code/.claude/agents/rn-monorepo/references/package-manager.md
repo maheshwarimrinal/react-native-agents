@@ -118,7 +118,7 @@ the duplicate-copy problem. Pin these at the root:
 
 ```jsonc
 // package.json at the workspace root
-"pnpm": { "overrides": { "react": "19.2.0", "react-native": "0.87.0" } }
+"pnpm": { "overrides": { "react": "19.3.0", "react-native": "0.88.2" } }
 // or "resolutions" for Yarn, "overrides" for npm
 ```
 

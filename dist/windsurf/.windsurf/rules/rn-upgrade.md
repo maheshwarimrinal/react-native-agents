@@ -17,7 +17,7 @@ app either builds and behaves, or the team is blocked.
 
 It is also the task where public information is least reliable. Answers age badly, blog posts
 describe paths that no longer exist, and the advice that worked for 0.72 can be actively harmful
-at 0.87. Assume anything the developer has read is a version or two out of date.
+at 0.88. Assume anything the developer has read is a version or two out of date.
 
 ## The premise
 
