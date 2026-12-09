@@ -482,8 +482,12 @@ Libraries: `jail-monkey` (basic), `freeRASP` (fuller — emulator, debugger, hoo
 
 Ordered by actual value:
 
-1. **R8/ProGuard on Android** — free, on by default in release templates, meaningfully raises
-   effort. Verify it's actually enabled.
+1. **R8/ProGuard on Android** — free, meaningfully raises effort, and **not** on by default
+   everywhere. The bare React Native template (checked at 0.88.2) ships
+   `def enableProguardInReleaseBuilds = false`, so `minifyEnabled enableProguardInReleaseBuilds`
+   reads as configured while doing nothing. Expo turned it on by default in SDK 58 through
+   `android.enableMinifyInReleaseBuilds=true` in `gradle.properties`. Verify the resolved value,
+   not the presence of the line.
 2. **Strip logs and dev code** from release: `babel-plugin-transform-remove-console`, guard debug
    paths behind `__DEV__`, remove test endpoints and feature flags that unlock internals.
 3. **Never ship source maps** with the bundle. Generate them, upload to your crash reporter,

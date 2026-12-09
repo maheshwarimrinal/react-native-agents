@@ -124,7 +124,8 @@ replacement is the `Gesture` builder API, introduced in Gesture Handler 2 and
 still current:
 
 > **Gesture Handler 3 is out, and it renamed things around this API.** Verified
-> against the exports of `react-native-gesture-handler@3.3.0` on 2026-09-12:
+> against the exports of `react-native-gesture-handler@3.3.0` on 2026-09-12 and
+> re-checked against `3.5.1` on 2026-12-09 (the export list is identical):
 >
 > - `Gesture`, `GestureDetector` and `GestureHandlerRootView` are **unchanged**.
 >   Everything below still applies — do not report it as outdated.
@@ -462,35 +463,39 @@ supported position, not a failure, and it is the right advice for a large app
 mid-upgrade.
 
 **There is no single React Native floor.** Support is a *moving window* per
-Reanimated minor, not a minimum you clear once — and the window has been getting
-narrower, not wider.
+Reanimated minor, not a minimum you clear once. It started open (`*` through
+4.2), closed to a range at 4.3, and from 4.6 on each new minor has added the
+newest React Native and dropped the oldest.
 
-The package declares it. Compare what two releases put in `peerDependencies`:
+The package declares it. Compare what four releases put in `peerDependencies`:
 
 | Reanimated | `react-native` | `react-native-worklets` |
 |---|---|---|
 | 4.1.0 | `*` | `>=0.5.0` |
 | 4.6.0 | `0.83 - 0.87` | `0.12.x` |
+| 4.7.2 | `0.86 - 0.88` | `0.13.x` |
+| 4.8.1 | `0.87 - 0.89` | `0.14.x` |
 
-*Verified against the npm registry on 2026-09-09; 4.6.0 was `latest`.*
+*Verified against the npm registry on 2026-12-09; 4.8.1 was `latest`.*
 
 So a project that installed Reanimated 4 early, when it accepted any React
 Native, can find that upgrading Reanimated now requires upgrading React Native
-first. The worklets pin tightens the same way: `0.12.x` is an exact minor, not a
-floor.
+first — and the reverse holds too: an app on React Native 0.86 cannot take 4.8,
+and must stay on 4.7.x. The worklets pin moves in lockstep: each Reanimated minor
+pins exactly one worklets minor (`0.12.x`, `0.13.x`, `0.14.x`), not a floor.
 
 **Read `peerDependencies` for the exact version you are installing.** That is the
 authoritative answer, it ships inside the tarball, and it cannot go stale the way
 a number written into a document does:
 
 ```bash
-npm view react-native-reanimated@4.6.0 peerDependencies
+npm view react-native-reanimated@4.8.1 peerDependencies
 # or, for what is actually installed
 cat node_modules/react-native-reanimated/package.json | grep -A5 peerDependencies
 ```
 
 Never quote a window from memory, including from the table above — it is a dated
-snapshot of two releases, not a matrix. The official compatibility table and the
+snapshot of four releases, not a matrix. The official compatibility table and the
 `compatibility.json` inside the installed package are the maintained versions.
 
 **Worklets are a separate package now.** Install `react-native-worklets` and
@@ -514,14 +519,15 @@ first.
 ## Threading functions: renamed *and* re-shaped
 
 All of these moved to `react-native-worklets`, which is where the new names
-live. **The old names still work.** `react-native-reanimated` 4.6.0 re-exports
+live. **The old names still work.** `react-native-reanimated` 4.8.1 re-exports
 `runOnJS`, `runOnUI`, `runOnRuntime` and `executeOnUIRuntimeSync` from its own
 index, and only one of the five carries a deprecation marker (see below). So
 this is a migration you should make, not a break that forces your hand — do not
 report existing `runOnJS` as an error.
 
-*Checked against the exports of `react-native-reanimated@4.6.0` and
-`react-native-worklets@0.12.1` on 2026-09-09.*
+*Checked against the exports of `react-native-reanimated@4.8.1` and
+`react-native-worklets@0.14.1` on 2026-12-09 (unchanged from 4.6.0 / 0.12.1: no
+export was removed and the deprecation markers are the same).*
 
 | Reanimated 3 | Reanimated 4 |
 |---|---|

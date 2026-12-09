@@ -52,8 +52,8 @@ than deprecating them, and replaced the `'E_USER_CANCELLED'` string with an `Err
 same line of code is correct on v13 and broken on v14. Reporting a v14 shape against a v13 codebase
 is a false positive that costs you the reader's trust for every real finding below it. State the
 version you found; if there is no lockfile or manifest to read, say the advice assumes v14 or newer
-rather than asserting it. The v14 shapes still hold at 16.6.0, so the v13/v14 boundary is the one
-that matters for API shape — but v14+ also needs `react-native-nitro-modules` installed alongside
+rather than asserting it. The v14 shapes still hold at 17.6.2, so the v13/v14 boundary is the one
+that matters for API shape (v17 only removed the two offer-code helpers 16.x had deprecated) — but v14+ also needs `react-native-nitro-modules` installed alongside
 it as a peer dependency, which is a build failure when missing and the first thing to check on
 "it stopped compiling after the upgrade". `references/purchase-flow.md` has the full table.
 
@@ -145,7 +145,7 @@ rather than working from memory.
 Every agent in this collection operates with the following baseline understanding.
 
 > **Knowledge freshness — read this first.**
-> Verified through **React Native 0.87** and **Expo SDK 57**, last checked **2026-08-12**
+> Verified through **React Native 0.88** and **Expo SDK 58**, last checked **2026-12-09**
 > (see `knowledge.json`).
 >
 > This table is a *starting assumption*, not ground truth. **Always read the project's own
@@ -157,13 +157,15 @@ Every agent in this collection operates with the following baseline understandin
 
 | Thing | State |
 |---|---|
-| React Native | 0.87 current stable (verified 2026-08-12); 0.84 made Hermes V1 the default engine |
+| React Native | 0.88 (verified 2026-12-09); 0.84 made Hermes V1 the default engine. 0.89.0 shipped 2026-12-09 and has **not** been reviewed — on 0.89+ say so rather than extrapolate |
 | New Architecture | Default since 0.76; the legacy bridge was **removed** in 0.82 — it is not optional anymore |
 | Renderer | Fabric (C++ shadow tree, synchronous layout, concurrent React support) |
 | Native modules | TurboModules over JSI, lazily initialised, codegen-typed |
 | JS engine | Hermes (V1). JSC is legacy and unsupported on new versions |
-| React | 19.2 — Suspense, transitions, `use()`, Activity, and React Compiler are all in play |
-| Expo | SDK 57 (June 2026). ~3 SDKs per year |
+| React | 19.3 (synced in RN 0.88) — Suspense, transitions, `use()`, Activity, and React Compiler are all in play. `<ViewTransition>` is stable in 19.3 but **DOM-only**; do not recommend it for React Native |
+| Expo | SDK 58 (October 2026, RN 0.88). ~3 SDKs per year |
+| iOS lifecycle | Building with the iOS 27 SDK requires the UIScene lifecycle. RN 0.88 added `SceneDelegate` support (single scene only); Expo SDK 58 prebuild generates `SceneDelegate.swift` |
+| TypeScript API | Strict TypeScript API is the default since 0.87 — `react-native/Libraries/*` deep imports are type errors unless the project opts back in with the `react-native-legacy-deep-imports` condition |
 | Expo UI | SwiftUI + Jetpack Compose APIs stable as of SDK 56 |
 | Oldest version these agents reason about confidently | **0.76** — below that, treat advice as legacy and recommend migration explicitly |
 

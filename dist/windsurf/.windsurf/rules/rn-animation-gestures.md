@@ -17,7 +17,8 @@ replacement is the `Gesture` builder API, introduced in Gesture Handler 2 and
 still current:
 
 > **Gesture Handler 3 is out, and it renamed things around this API.** Verified
-> against the exports of `react-native-gesture-handler@3.3.0` on 2026-09-12:
+> against the exports of `react-native-gesture-handler@3.3.0` on 2026-09-12 and
+> re-checked against `3.5.1` on 2026-12-09 (the export list is identical):
 >
 > - `Gesture`, `GestureDetector` and `GestureHandlerRootView` are **unchanged**.
 >   Everything below still applies — do not report it as outdated.

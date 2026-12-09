@@ -6,8 +6,8 @@ description: "RN Payments: The Purchase Flow"
 # The Purchase Flow
 
 > **API versions in this document.** The shapes below were checked against
-> `react-native-iap` **16.6.0**'s published type definitions and still hold — the v14 call
-> signatures did not change through v16. v14 moved to StoreKit 2 on iOS (iOS 15+) and
+> `react-native-iap` **v17** (17.6.2)'s published type definitions and still hold — the v14
+> call signatures did not change through v17. v14 moved to StoreKit 2 on iOS (iOS 15+) and
 > **removed** several v13 functions rather than deprecating them, so v13 code does not merely
 > warn, it fails to import. If you are reading a codebase still on v13, the shapes below will
 > not match; see the version table at the end.
@@ -17,8 +17,9 @@ description: "RN Payments: The Purchase Flow"
 > for you. An install without it fails to build rather than failing at runtime, so this is the
 > first thing to check when someone reports that the library "won't compile after upgrading".
 > v13.1.0 is the last pre-Nitro release. Read the **installed** version's range rather than
-> quoting one: it was `^0.36.5` at 16.6.0 and `>=0.36.5` at 16.6.2, and 16.6.2 also added two
-> optional `@amazon-devices/*` Kepler peers that npm will warn about on a non-Kepler install.
+> quoting one: it was `^0.36.5` at 16.6.0 and `>=0.36.5` from 16.6.2 (still `>=0.36.5` at
+> 17.6.2), and 16.6.2 also added two optional `@amazon-devices/*` Kepler peers that npm will warn
+> about on a non-Kepler install.
 >
 > **The package moved.** It now lives in the `hyodotdev/openiap` monorepo, and the reference
 > documentation is at openiap.dev rather than the old `hyochan.github.io` site. Links in older
@@ -225,8 +226,9 @@ rather than a chore.
 
 ## v14 → v16
 
-The v14 call signatures above are unchanged at 16.6.0 — verified against the published type
-definitions — so v14 code does not break on upgrade the way v13 code broke on v14. What changed is
+The v14 call signatures above are unchanged at 16.6.0 (and at 17.6.2 — see the next section) —
+verified against the published type definitions — so v14 code does not break on upgrade the way
+v13 code broke on v14. What changed is
 around the API rather than in it:
 
 | Change | Consequence |
@@ -234,12 +236,15 @@ around the API rather than in it:
 | `react-native-nitro-modules` peer dependency | Not installed for you. A missing peer is a **build** failure, not a runtime one |
 | Package moved to `hyodotdev/openiap` | Old docs links are retired; issues live on the monorepo |
 | Play Billing 8.2.0+ / 9.1.0+ surface added | Billing programs, external offers and Billing Choice exist only on the newer clients |
-| `presentCodeRedemptionSheetIOS`, `openRedeemOfferCodeAndroid` | **Deprecated** in favour of the cross-platform `openRedeemOfferCode`; slated for removal in OpenIAP 4.0 |
+| `presentCodeRedemptionSheetIOS`, `openRedeemOfferCodeAndroid` | **Deprecated** throughout 16.x in favour of the cross-platform `openRedeemOfferCode` — and **removed in v17** |
 
-Do not treat the deprecated pair as an error in existing code — they still work. Flag them only in
-newly written code, and say what replaces them.
+On 16.x, do not treat the deprecated pair as an error in existing code — they still work. Flag them
+in newly written code, and say what replaces them. On 17.x they are gone (next section).
 
 > Verified against the type definitions published for 16.6.0, not against the release notes.
 > 16.6.0 was diffed against 16.5.1: every signature documented on this page is identical, and
 > the only addition is `getUserFriendlyErrorMessage`. If a behavioural change landed that the
 > types do not express, it is not captured here.
+
+
+_(Truncated to fit Windsurf's 12,000-character rule limit. Full text: `agents/` in the source repo.)_

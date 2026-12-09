@@ -15,15 +15,16 @@
     "'how_to_refresh' key. Do not add a name here to silence a failure; if the",
     "name is not in the sources below, the agent is wrong, not the snapshot."
   ],
-  "rn_version": "0.87.0",
-  "captured_on": "2026-09-09",
+  "rn_version": "0.88.2",
+  "captured_on": "2026-12-09",
   "sources": [
-    "react-native@0.87.0/Libraries/Components/View/ViewAccessibility.d.ts",
-    "react-native@0.87.0/Libraries/Components/View/ViewAccessibility.js",
-    "react-native@0.87.0/Libraries/Components/AccessibilityInfo/AccessibilityInfo.d.ts",
+    "react-native@0.88.2/types_generated/Libraries/Components/View/ViewAccessibility.d.ts",
+    "react-native@0.88.2/Libraries/Components/View/ViewAccessibility.js",
+    "react-native@0.88.2/types_generated/Libraries/Components/AccessibilityInfo/AccessibilityInfo.d.ts",
+    "react-native@0.88.2/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js",
     "https://reactnative.dev/docs/accessibility (0.87)"
   ],
-  "how_to_refresh": "Fetch the three files above for the new version, diff against this snapshot, and update rn_version and captured_on. Additions are usually safe; removals mean an agent may now be documenting something that no longer exists.",
+  "how_to_refresh": "Fetch the files above for the new version, diff against this snapshot, and update rn_version and captured_on. Read types_generated/ (the default Strict TypeScript API types since 0.87) and the Flow source, not the hand-written Libraries/**/*.d.ts, which 0.88 moved to types_DEPRECATED/ and which lacks deprecation tags the real API carries. Additions are usually safe; removals mean an agent may now be documenting something that no longer exists.",
 
   "props": {
     "cross_platform": [
@@ -145,6 +146,7 @@
     "flow_union_is_open": "In ViewAccessibility.js the Flow AccessibilityRole union ends `| string`, so a typo such as accessibilityRole=\"buton\" type-checks in a Flow project. The TypeScript .d.ts union has no `| string`, so TS catches it. Same prop, different safety.",
     "role_takes_precedence": "reactnative.dev/docs/accessibility states that `role` has precedence over `accessibilityRole` when both are set.",
     "no_platform_annotation_on_roles": "Props carry @platform ios / @platform android tags in the type definitions. Role values carry none, in either the types or the docs.",
-    "set_accessibility_focus_not_deprecated": "AccessibilityInfo.setAccessibilityFocus(reactTag) is present and un-deprecated in 0.87's type definitions. sendAccessibilityEvent(handle, eventType) also exists and takes a HostInstance, but the docs section covering accessibility events is titled 'Android', so its cross-platform behaviour is unverified here."
+    "set_accessibility_focus_deprecated": "AccessibilityInfo.setAccessibilityFocus(reactTag) has been marked @deprecated ('Use sendAccessibilityEvent with eventType focus instead') since 0.85.0 — in the Flow source and in types_generated/. This note previously said it was un-deprecated in 0.87: that was read from the legacy hand-written Libraries/**/AccessibilityInfo.d.ts, which never carried the tag. In 0.88 it simply calls legacySendAccessibilityEvent(reactTag, 'focus'). sendAccessibilityEvent(handle, eventType) takes a HostInstance; its implementation returns early for 'click' on iOS, so 'focus' is the cross-platform event.",
+    "changes_0_87_to_0_88": "Identifier sets in ViewAccessibility.d.ts and AccessibilityInfo.d.ts (types_generated/) are identical between 0.87.0 and 0.88.2; the Flow AccessibilityProps type was restructured without changing members. 0.88 fixed a crash for accessibilityRole='tabbar' on Android and a Pressable left partly untappable after accessibilityState.disabled reset from true."
   }
 }

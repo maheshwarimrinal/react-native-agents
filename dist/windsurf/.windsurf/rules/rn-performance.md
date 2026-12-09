@@ -76,7 +76,8 @@ Load the matching reference file when you get to that area — don't guess from 
    navigation stack growth, image cache ceilings.
 
 8. **Architecture-level** — screen freezing (`freezeOnBlur`, `enableFreeze`), native-stack over
-   JS stack, `InteractionManager` / `startTransition` for deferrable work, moving hot loops into
+   JS stack, `startTransition` / `requestIdleCallback` for deferrable work (`InteractionManager`
+   was removed in 0.87 and throws on access), moving hot loops into
    worklets or native.
 
 ## New Architecture notes

@@ -296,18 +296,18 @@ Rules:
   in the tree. Read the JSX in order; that's what gets announced.
 - **Focus management on navigation:** when a screen opens or content replaces content, move focus:
   ```tsx
-  const ref = useRef(null);
+  const ref = useRef<View>(null);
   useEffect(() => {
-    // setAccessibilityFocus takes a react tag, so the handle lookup is still
-    // required. It is current in 0.87 — not deprecated, despite what a lot of
-    // advice says. AccessibilityInfo.sendAccessibilityEvent(handle, 'focus')
-    // also exists and takes the instance directly, but React Native documents
-    // accessibility events under an Android heading, so do not assume it
-    // replaces this on iOS without testing.
-    const tag = findNodeHandle(ref.current);
-    if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+    // React Native 0.85+: pass the instance directly. On iOS only 'focus' is
+    // honoured ('click' is dropped), which is the event this needs.
+    if (ref.current) AccessibilityInfo.sendAccessibilityEvent(ref.current, 'focus');
   }, []);
   ```
+  `AccessibilityInfo.setAccessibilityFocus(findNodeHandle(ref.current))` is the older form. It
+  has been marked `@deprecated` since 0.85 in favour of `sendAccessibilityEvent`, and as of 0.88 it
+  is a thin wrapper that sends the same `'focus'` event. Existing calls still work, so do not report
+  them as a bug — suggest the replacement in code being written now, and keep the old form for
+  projects below 0.85.
   Moving focus on mount fights the platform, which is already deciding where to
   put it. Do it when *you* replaced the content — a route change, a step in a
   wizard, a dialog opening — not on every screen as a matter of course.

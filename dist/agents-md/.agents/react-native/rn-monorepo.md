@@ -224,9 +224,10 @@ thresholds matter and are easy to conflate:
 
 - **SDK 52+** — `watchFolders` is configured automatically. This is the one that makes the manual
   setup below unnecessary for most projects.
-- **SDK 56+** — on-demand filesystem access lets the resolver read files outside `watchFolders`
-  lazily, which further reduces the entries you need and allows symlinks to resolve outside the
-  monorepo root.
+- **SDK 56+** — the On-demand Filesystem (on by default; `experiment.onDemandFilesystem: false`
+  in app.json turns it off) reads files lazily and, in Expo's words, "eliminates `watchFolders`
+  as a load-bearing configuration option". It also makes global virtual stores (Bun, pnpm)
+  usable.
 
 Check which of those applies to you before concluding anything.
 
@@ -548,7 +549,7 @@ the duplicate-copy problem. Pin these at the root:
 
 ```jsonc
 // package.json at the workspace root
-"pnpm": { "overrides": { "react": "19.2.0", "react-native": "0.87.0" } }
+"pnpm": { "overrides": { "react": "19.3.0", "react-native": "0.88.2" } }
 // or "resolutions" for Yarn, "overrides" for npm
 ```
 

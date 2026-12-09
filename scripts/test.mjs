@@ -836,10 +836,10 @@ test('no imports of exports a library does not have', () => {
    */
   const surfaces = {
     'react-native-reanimated': new Set(
-      LIB_VERSIONS.libraries['react-native-reanimated'].exports_4_6_0,
+      LIB_VERSIONS.libraries['react-native-reanimated'].exports_4_8_1,
     ),
     'react-native-worklets': new Set(
-      LIB_VERSIONS.libraries['react-native-worklets'].exports_0_12_1,
+      LIB_VERSIONS.libraries['react-native-worklets'].exports_0_14_1,
     ),
   };
 
@@ -1228,11 +1228,11 @@ test('deprecation claims match what the library actually marks', () => {
    * which costs a reviewer's trust in every real finding beside it.
    */
   const reallyDeprecated = new Set([
-    ...LIB_VERSIONS.libraries['react-native-reanimated'].deprecated_exports_4_6_0,
+    ...LIB_VERSIONS.libraries['react-native-reanimated'].deprecated_exports_4_8_1,
     ...LIB_VERSIONS.libraries['react-native-worklets'].deprecated_module_exports,
   ]);
   const live = new Set(
-    LIB_VERSIONS.libraries['react-native-worklets'].exports_0_12_1.filter(
+    LIB_VERSIONS.libraries['react-native-worklets'].exports_0_14_1.filter(
       (e) => !reallyDeprecated.has(e),
     ),
   );

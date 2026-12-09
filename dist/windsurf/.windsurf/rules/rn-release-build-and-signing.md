@@ -186,7 +186,8 @@ cat eas.json
 rg 'channel|autoIncrement|appVersionSource' eas.json
 rg 'buildType' eas.json                                    # app-bundle for production?
 rg 'signingConfig' android/app/build.gradle
-rg 'minifyEnabled|shrinkResources' android/app/build.gradle
+rg 'minifyEnabled|shrinkResources|enableProguardInReleaseBuilds' android/app/build.gradle  # bare template defaults to false
+rg 'enableMinifyInReleaseBuilds' android/gradle.properties   # Expo; true by default from SDK 58
 rg 'EXPO_PUBLIC_' -r '' eas.json app.config.* | head        # remember: not secret
 rg 'match\(' fastlane/Fastfile
 ls -la android/*.keystore android/app/*.jks 2>/dev/null     # committed keys?

@@ -77,7 +77,8 @@ Load the matching reference file when you get to that area — don't guess from 
    navigation stack growth, image cache ceilings.
 
 8. **Architecture-level** — screen freezing (`freezeOnBlur`, `enableFreeze`), native-stack over
-   JS stack, `InteractionManager` / `startTransition` for deferrable work, moving hot loops into
+   JS stack, `startTransition` / `requestIdleCallback` for deferrable work (`InteractionManager`
+   was removed in 0.87 and throws on access), moving hot loops into
    worklets or native.
 
 ## New Architecture notes
@@ -227,10 +228,13 @@ resulting updates stay on the UI thread:
   ```tsx
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const t = InteractionManager.runAfterInteractions(() => setReady(true));
-    return () => t.cancel();
+    // InteractionManager.runAfterInteractions was removed in 0.87 (it throws on access).
+    const id = requestIdleCallback(() => setReady(true), { timeout: 500 });
+    return () => cancelIdleCallback(id);
   }, []);
   ```
+  If the project uses React Navigation, its `transitionEnd` event is the more precise signal:
+  render the heavy content once the transition has actually finished.
 - Shared element transitions: Reanimated's or `react-native-screens`' native implementation, not
   a hand-rolled measure-and-animate.
 
@@ -943,7 +947,7 @@ whether their props actually changed.
 rg 'babel-plugin-react-compiler|reactCompiler' babel.config.js app.json app.config.* 2>/dev/null
 ```
 
-If React Compiler is enabled (common on React 19.2 projects), it auto-memoises components and
+If React Compiler is enabled (common on React 19.2+ projects), it auto-memoises components and
 hooks. Manual `useMemo` / `useCallback` / `React.memo` becomes largely redundant, and adding
 more is noise that makes the code worse. In that case, focus on the causes the compiler
 *cannot* fix: state placement, context shape, and store subscriptions.
@@ -1056,7 +1060,7 @@ const fullName = `${first} ${last}`;
 If a value can be computed from props/state, compute it. Don't mirror it into state. This is the
 single most common React mistake and it is a performance problem as well as a correctness one.
 
-## Concurrent React (React 19.2 + Fabric)
+## Concurrent React (React 19.2+ on Fabric)
 
 Fabric supports concurrent rendering, so these are real tools now, not theory:
 
@@ -1073,9 +1077,11 @@ startTransition(() => setTab(next));
 <Suspense fallback={<Skeleton />}>
 ```
 
-Prefer these over hand-rolled `setTimeout(..., 0)` deferrals and `InteractionManager` gymnastics.
-`InteractionManager.runAfterInteractions` is still useful for genuinely post-animation work
-(analytics, prefetch), but not as a general scheduling primitive.
+Prefer these over hand-rolled `setTimeout(..., 0)` deferrals. For genuinely low-priority work
+(analytics, prefetch) use `requestIdleCallback`. `InteractionManager` was deprecated in 0.82 —
+it stopped respecting interaction handles — and removed in 0.87: on 0.87+ even reading
+`InteractionManager` from `react-native` throws. On an older codebase, treat existing
+`runAfterInteractions` calls as an upgrade blocker to plan for, not as a pattern to copy.
 
 ## Screen-level freezing
 

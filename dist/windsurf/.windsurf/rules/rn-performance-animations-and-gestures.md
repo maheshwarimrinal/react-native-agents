@@ -112,10 +112,13 @@ resulting updates stay on the UI thread:
   ```tsx
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const t = InteractionManager.runAfterInteractions(() => setReady(true));
-    return () => t.cancel();
+    // InteractionManager.runAfterInteractions was removed in 0.87 (it throws on access).
+    const id = requestIdleCallback(() => setReady(true), { timeout: 500 });
+    return () => cancelIdleCallback(id);
   }, []);
   ```
+  If the project uses React Navigation, its `transitionEnd` event is the more precise signal:
+  render the heavy content once the transition has actually finished.
 - Shared element transitions: Reanimated's or `react-native-screens`' native implementation, not
   a hand-rolled measure-and-animate.
 
