@@ -425,8 +425,8 @@
   "how_to_refresh": "For each library: fetch https://registry.npmjs.org/-/package/<name>/dist-tags and https://registry.npmjs.org/<name>/<version> for the versions quoted in agent docs. Update latest, peer_dependencies and verified_on. If a version in never_released starts resolving, remove it from that list rather than leaving a stale prohibition.",
   "verified_imports": {
     "react-native-reanimated": {
-      "version_checked": "4.6.0",
-      "checked_on": "2026-09-09",
+      "version_checked": "4.8.1",
+      "checked_on": "2026-12-09",
       "type_entry": "lib/typescript/index.d.ts",
       "identifiers_verified": [
         "FadeIn",
@@ -437,25 +437,268 @@
         "runOnJS",
         "useAnimatedStyle",
         "useSharedValue"
-      ]
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "0.87 - 0.89",
+        "react-native-worklets": "0.14.x"
+      }
     },
     "react-native-worklets": {
-      "version_checked": "0.12.1",
-      "checked_on": "2026-09-09",
+      "version_checked": "0.14.1",
+      "checked_on": "2026-12-09",
       "type_entry": "lib/typescript/index.d.ts",
       "identifiers_verified": [
         "scheduleOnRN"
-      ]
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "@babel/core": "*",
+        "react-native": "0.87 - 0.89",
+        "@react-native/metro-config": "*"
+      }
     },
     "react-native-iap": {
-      "version_checked": "16.6.0",
-      "checked_on": "2026-09-20",
+      "version_checked": "17.6.2",
+      "checked_on": "2026-12-09",
       "type_entry": "lib/typescript/src/index.d.ts",
       "identifiers_verified": [
         "ErrorCode",
         "isUserCancelledError"
       ],
-      "note": "ErrorCode is a declared enum in types.d.ts (ErrorCode.UserCancelled = 'user-cancelled'); isUserCancelledError is in utils/error.d.ts. Both re-exported from the index."
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*",
+        "react-native-nitro-modules": ">=0.36.5",
+        "@amazon-devices/package-manager-lib": "~1.0.1767254401",
+        "@amazon-devices/keplerscript-appstore-iap-lib": "~2.13.0"
+      }
+    },
+    "@hookform/resolvers/zod": {
+      "version_checked": "7.0.12",
+      "checked_on": "2026-12-09",
+      "type_entry": "zod/dist/index.d.ts",
+      "identifiers_verified": [
+        "zodResolver"
+      ],
+      "peer_dependencies": {
+        "ajv": "^8.12.0",
+        "joi": "^17.0.0 || ^18.0.0",
+        "yup": "^1.0.0",
+        "zod": "^3.25.0 || ^4.0.0",
+        "vest": ">=6.0.0",
+        "fp-ts": "^2.7.0",
+        "io-ts": "^2.0.0",
+        "effect": "^4.0.0",
+        "arktype": "^2.0.0 || ^3.0.0",
+        "typebox": "^1.0.0",
+        "valibot": ">=0.31.0 || ^1.0.0-beta.4 || ^1.0.0-rc",
+        "typanion": "^3.3.2",
+        "ajv-errors": "^3.0.0",
+        "ajv-formats": "^2.1.1 || ^3.0.0",
+        "superstruct": ">=0.12.0",
+        "@vinejs/vine": "^2.0.0 || ^3.0.0 || ^4.0.0",
+        "ata-validator": "^1.23.0",
+        "computed-types": "^1.0.0",
+        "nope-validator": ">=0.12.0",
+        "class-validator": ">=0.12.0",
+        "react-hook-form": "^7.55.0",
+        "class-transformer": ">=0.4.0",
+        "fluentvalidation-ts": "^3.0.0 || ^4.0.0 || ^5.0.0",
+        "@standard-schema/spec": "^1.0.0"
+      }
+    },
+    "@react-navigation/native": {
+      "version_checked": "7.5.3",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "identifiers_verified": [
+        "useNavigation"
+      ],
+      "peer_dependencies": {
+        "react": ">= 18.2.0",
+        "react-native": "*"
+      }
+    },
+    "@shopify/flash-list": {
+      "version_checked": "2.3.3",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/index.d.ts",
+      "identifiers_verified": [
+        "FlashList"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*",
+        "@babel/runtime": "*"
+      }
+    },
+    "@tanstack/react-query": {
+      "version_checked": "5.108.7",
+      "checked_on": "2026-12-09",
+      "type_entry": "build/modern/index.d.ts",
+      "identifiers_verified": [
+        "useQuery"
+      ],
+      "peer_dependencies": {
+        "react": "^18 || ^19",
+        "@types/react": "^18 || ^19"
+      }
+    },
+    "@testing-library/react-native": {
+      "version_checked": "14.1.1",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/index.d.ts",
+      "identifiers_verified": [
+        "act",
+        "render",
+        "renderHook",
+        "screen",
+        "userEvent",
+        "waitFor"
+      ],
+      "peer_dependencies": {
+        "jest": ">=29.0.0",
+        "react": ">=19.0.0",
+        "react-native": ">=0.78",
+        "test-renderer": "^1.0.0"
+      }
+    },
+    "msw": {
+      "version_checked": "3.0.10",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/core/index.d.ts",
+      "identifiers_verified": [
+        "HttpResponse",
+        "http"
+      ],
+      "peer_dependencies": {
+        "vite": ">=6",
+        "graphql": ">=16",
+        "typescript": ">=5.9.x"
+      }
+    },
+    "react-error-boundary": {
+      "version_checked": "6.1.7",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/react-error-boundary.d.ts",
+      "identifiers_verified": [
+        "ErrorBoundary"
+      ],
+      "peer_dependencies": {
+        "react": "^18.0.0 || ^19.0.0",
+        "@types/react": "^18.0.0 || ^19.0.0"
+      }
+    },
+    "react-hook-form": {
+      "version_checked": "7.93.0",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/index.d.ts",
+      "identifiers_verified": [
+        "Controller",
+        "useForm"
+      ],
+      "peer_dependencies": {
+        "react": "^16.8.0 || ^17 || ^18 || ^19",
+        "@types/react": "*"
+      }
+    },
+    "react-native-gesture-handler": {
+      "version_checked": "3.5.1",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/index.d.ts",
+      "identifiers_verified": [
+        "Gesture",
+        "GestureDetector"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*"
+      }
+    },
+    "react-native-keyboard-controller": {
+      "version_checked": "1.25.0",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/index.d.ts",
+      "identifiers_verified": [
+        "KeyboardAwareScrollView"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*",
+        "react-native-reanimated": ">=3.0.0"
+      }
+    },
+    "react-native-safe-area-context": {
+      "version_checked": "5.11.1",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "identifiers_verified": [
+        "SafeAreaProvider",
+        "useSafeAreaInsets"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*"
+      }
+    },
+    "react-native-screens": {
+      "version_checked": "4.31.0",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/index.d.ts",
+      "identifiers_verified": [
+        "enableFreeze"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*"
+      }
+    },
+    "react-native-ssl-public-key-pinning": {
+      "version_checked": "1.2.6",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "identifiers_verified": [
+        "initializeSslPinning"
+      ],
+      "peer_dependencies": {
+        "react": "*",
+        "react-native": "*"
+      }
+    },
+    "zod": {
+      "version_checked": "4.6.7",
+      "checked_on": "2026-12-09",
+      "type_entry": "index.d.cts",
+      "identifiers_verified": [
+        "z"
+      ]
+    },
+    "@react-native-firebase/messaging": {
+      "version_checked": "27.2.0",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/typescript/lib/index.d.ts",
+      "identifiers_verified": [
+        "getMessaging",
+        "setBackgroundMessageHandler"
+      ],
+      "peer_dependencies": {
+        "expo": ">=47.0.0",
+        "@react-native-firebase/app": "27.2.0"
+      }
+    },
+    "msw/node": {
+      "version_checked": "3.0.10",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/node/index.d.ts",
+      "identifiers_verified": [
+        "setupServer"
+      ],
+      "peer_dependencies": {
+        "vite": ">=6",
+        "graphql": ">=16",
+        "typescript": ">=5.9.x"
+      }
     }
   },
   "$verified_imports_note": "Identifiers the agent corpus imports, each confirmed present in the named version's type definitions. Populated by `npm run api:refresh -- --write`, which needs network access and is therefore a maintenance command, never part of `npm test`. Libraries absent from this map are UNVERIFIED, not verified-absent — the guard skips them rather than guessing.",
@@ -494,50 +737,69 @@
       "exports_ref": "libraries.react-native-worklets.exports_0_14_1"
     },
     "@react-native-firebase/messaging": {
-      "version_checked": "23.5.0",
-      "checked_on": "2026-09-20",
-      "type_entry": "lib/index.d.ts + lib/modular/index.d.ts",
-      "$note": "The Module class's methods, which is what call sites name, plus the statics, the named `firebase` export, and the modular API's own functions. Both entry points were read: the modular surface adds `getMessaging` and `isDeliveryMetricsExportToBigQueryEnabled`, which the namespaced Module does not have.",
-      "$upstream_typo": "`istNotificationDelegationEnabled` is spelled exactly that way in BOTH lib/index.d.ts and lib/modular/index.d.ts at 23.5.0 — an upstream typo for `is…`, reproduced here deliberately because this list records what the package exports, not what it meant to. A PR review flagged it as our mistake; it is not. Do not 'correct' it without re-reading the published types, or the guard will start rejecting the name that actually exists.",
+      "version_checked": "27.2.0",
+      "checked_on": "2026-12-09",
+      "type_entry": "dist/typescript/lib/index.d.ts",
+      "generated": true,
       "exports": [
-        "firebase",
-        "getMessaging",
-        "isDeliveryMetricsExportToBigQueryEnabled",
         "AuthorizationStatus",
         "NotificationAndroidPriority",
         "NotificationAndroidVisibility",
-        "MessagePriority",
-        "setAutoInitEnabled",
-        "isAutoInitEnabled",
-        "getInitialNotification",
-        "getDidOpenSettingsForNotification",
-        "getToken",
-        "getIsHeadless",
+        "SDK_VERSION",
         "deleteToken",
-        "onMessage",
-        "onNotificationOpenedApp",
-        "onTokenRefresh",
-        "requestPermission",
-        "registerDeviceForRemoteMessages",
-        "isDeviceRegisteredForRemoteMessages",
-        "unregisterDeviceForRemoteMessages",
+        "experimentalSetDeliveryMetricsExportedToBigQueryEnabled",
         "getAPNSToken",
-        "setAPNSToken",
+        "getDidOpenSettingsForNotification",
+        "getInitialNotification",
+        "getIsHeadless",
+        "getMessaging",
+        "getToken",
         "hasPermission",
-        "onDeletedMessages",
-        "onMessageSent",
-        "onSendError",
-        "setBackgroundMessageHandler",
-        "setOpenSettingsForNotificationsHandler",
-        "sendMessage",
-        "subscribeToTopic",
-        "unsubscribeFromTopic",
-        "setDeliveryMetricsExportToBigQuery",
-        "setNotificationDelegationEnabled",
-        "istNotificationDelegationEnabled",
+        "isAutoInitEnabled",
+        "isDeliveryMetricsExportToBigQueryEnabled",
+        "isDeviceRegisteredForRemoteMessages",
+        "isNotificationDelegationEnabled",
         "isSupported",
-        "experimentalSetDeliveryMetricsExportedToBigQueryEnabled"
-      ]
+        "onDeletedMessages",
+        "onMessage",
+        "onMessageSent",
+        "onNotificationOpenedApp",
+        "onRegistered",
+        "onSendError",
+        "onTokenRefresh",
+        "onUnregistered",
+        "register",
+        "registerDeviceForRemoteMessages",
+        "requestPermission",
+        "sendMessage",
+        "setAPNSToken",
+        "setAutoInitEnabled",
+        "setBackgroundMessageHandler",
+        "setNotificationDelegationEnabled",
+        "setOpenSettingsForNotificationsHandler",
+        "subscribeToTopic",
+        "unregister",
+        "unregisterDeviceForRemoteMessages",
+        "unsubscribeFromTopic"
+      ],
+      "type_only_exports": [
+        "FcmOptions",
+        "GetTokenOptions",
+        "IOSPermissions",
+        "MessagePriority",
+        "Messaging",
+        "NativeTokenOptions",
+        "NextFn",
+        "Notification",
+        "NotificationIOSCriticalSound",
+        "Observer",
+        "RegisterOptions",
+        "RemoteMessage",
+        "SendErrorEvent",
+        "Unsubscribe"
+      ],
+      "$note": "Generated from the 27.2.0 tarball. Since 26.0.0 the package has NO default export and no namespaced `messaging()` module: index.d.ts exports the modular functions only (getMessaging, onMessage, getToken, ...), each taking the Messaging instance as its first argument. 24.x and 25.x still shipped `export { default } from './namespaced'`; 26.0.0 removed it. The 23.5.0 hand-curated list this replaces mixed both APIs.",
+      "$upstream_typo": "23.5.0 exported `istNotificationDelegationEnabled` (sic). 27.2.0 exports `isNotificationDelegationEnabled`; the typo is gone upstream, so it is gone here too."
     },
     "expo-notifications": {
       "version_checked": "57.0.20",
@@ -636,6 +898,342 @@
         "toHaveStyle",
         "toHaveTextContent"
       ]
+    },
+    "@react-navigation/native": {
+      "version_checked": "7.5.3",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "includes_reexports_from": [
+        "@react-navigation/core@7.25.1",
+        "@react-navigation/routers@7.6.6"
+      ],
+      "exports": [
+        "BaseNavigationContainer",
+        "BaseRouter",
+        "CommonActions",
+        "CurrentRenderContext",
+        "DarkTheme",
+        "DefaultTheme",
+        "DrawerActions",
+        "DrawerRouter",
+        "Link",
+        "LinkingContext",
+        "LocaleDirContext",
+        "NavigationContainer",
+        "NavigationContainerRefContext",
+        "NavigationContext",
+        "NavigationHelpersContext",
+        "NavigationIndependentTree",
+        "NavigationMetaContext",
+        "NavigationProvider",
+        "NavigationRouteContext",
+        "PreventRemoveContext",
+        "PreventRemoveProvider",
+        "PrivateValueStore",
+        "ServerContainer",
+        "StackActions",
+        "StackRouter",
+        "TabActions",
+        "TabRouter",
+        "ThemeContext",
+        "ThemeProvider",
+        "UNSTABLE_UnhandledLinkingContext",
+        "createComponentForStaticNavigation",
+        "createNavigationContainerRef",
+        "createNavigatorFactory",
+        "createPathConfigForStaticNavigation",
+        "createScreenFactory",
+        "createStandardNavigationFactories",
+        "createStaticNavigation",
+        "findFocusedRoute",
+        "getActionFromState",
+        "getFocusedRouteNameFromRoute",
+        "getPathFromState",
+        "getStateFromPath",
+        "useFocusEffect",
+        "useIsFocused",
+        "useLinkBuilder",
+        "useLinkProps",
+        "useLinkTo",
+        "useLocale",
+        "useNavigation",
+        "useNavigationBuilder",
+        "useNavigationContainerRef",
+        "useNavigationIndependentTree",
+        "useNavigationState",
+        "usePreventRemove",
+        "usePreventRemoveContext",
+        "useRoute",
+        "useRoutePath",
+        "useScrollToTop",
+        "useStateForPath",
+        "useTheme",
+        "validatePathConfig"
+      ],
+      "type_only_exports": [
+        "ActionCreators",
+        "CommonNavigationAction",
+        "CompositeNavigationProp",
+        "CompositeScreenProps",
+        "DefaultNavigatorOptions",
+        "DefaultRouterOptions",
+        "Descriptor",
+        "DocumentTitleOptions",
+        "DrawerActionHelpers",
+        "DrawerActionType",
+        "DrawerNavigationState",
+        "DrawerRouterOptions",
+        "DrawerStatus",
+        "EventArg",
+        "EventConsumer",
+        "EventEmitter",
+        "EventListenerCallback",
+        "EventMapBase",
+        "EventMapCore",
+        "GenericNavigation",
+        "InitialState",
+        "LinkProps",
+        "LinkingOptions",
+        "LocaleDirection",
+        "NavigationAction",
+        "NavigationContainerEventMap",
+        "NavigationContainerProps",
+        "NavigationContainerRef",
+        "NavigationContainerRefWithCurrent",
+        "NavigationHelpers",
+        "NavigationListBase",
+        "NavigationProp",
+        "NavigationRoute",
+        "NavigationState",
+        "NavigatorScreenParams",
+        "NavigatorTypeBag",
+        "NavigatorTypeBagBase",
+        "ParamListBase",
+        "ParamListRoute",
+        "PartialRoute",
+        "PartialState",
+        "PathConfig",
+        "PathConfigMap",
+        "RootNavigator",
+        "Route",
+        "RouteConfig",
+        "RouteConfigComponent",
+        "RouteConfigProps",
+        "RouteGroupConfig",
+        "RouteProp",
+        "Router",
+        "RouterConfigOptions",
+        "RouterFactory",
+        "ScreenLayoutArgs",
+        "ScreenListeners",
+        "ServerContainerRef",
+        "StackActionHelpers",
+        "StackActionType",
+        "StackNavigationState",
+        "StackRouterOptions",
+        "StandardNavigationCreateNavigator",
+        "StandardNavigationTypeBagBase",
+        "StaticConfig",
+        "StaticConfigGroup",
+        "StaticConfigScreens",
+        "StaticNavigation",
+        "StaticParamList",
+        "StaticScreenFactory",
+        "StaticScreenProps",
+        "TabActionHelpers",
+        "TabActionType",
+        "TabNavigationState",
+        "TabRouterOptions",
+        "Theme",
+        "TypeBag",
+        "TypedNavigator"
+      ],
+      "$note": "Includes everything @react-navigation/native re-exports with `export *` from @react-navigation/core and @react-navigation/routers, at the versions native's own dependency ranges resolve to."
+    },
+    "@react-navigation/native-stack": {
+      "version_checked": "7.21.2",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "exports": [
+        "NativeStackView",
+        "createNativeStackNavigator",
+        "createNativeStackScreen",
+        "useAnimatedHeaderHeight"
+      ],
+      "type_only_exports": [
+        "NativeStackHeaderBackProps",
+        "NativeStackHeaderItem",
+        "NativeStackHeaderItemButton",
+        "NativeStackHeaderItemCustom",
+        "NativeStackHeaderItemMenu",
+        "NativeStackHeaderItemMenuAction",
+        "NativeStackHeaderItemMenuSubmenu",
+        "NativeStackHeaderItemProps",
+        "NativeStackHeaderItemSpacing",
+        "NativeStackHeaderLeftProps",
+        "NativeStackHeaderProps",
+        "NativeStackHeaderRightProps",
+        "NativeStackNavigationEventMap",
+        "NativeStackNavigationOptions",
+        "NativeStackNavigationProp",
+        "NativeStackNavigatorProps",
+        "NativeStackOptionsArgs",
+        "NativeStackScreenProps",
+        "NativeStackTypeBag"
+      ]
+    },
+    "@react-navigation/stack": {
+      "version_checked": "7.12.3",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "exports": [
+        "CardAnimationContext",
+        "CardStyleInterpolators",
+        "GestureHandlerRefContext",
+        "Header",
+        "HeaderStyleInterpolators",
+        "StackView",
+        "TransitionPresets",
+        "TransitionSpecs",
+        "createStackNavigator",
+        "createStackScreen",
+        "useCardAnimation",
+        "useGestureHandlerRef"
+      ],
+      "type_only_exports": [
+        "StackAnimationName",
+        "StackCardInterpolatedStyle",
+        "StackCardInterpolationProps",
+        "StackCardStyleInterpolator",
+        "StackHeaderInterpolatedStyle",
+        "StackHeaderInterpolationProps",
+        "StackHeaderLeftProps",
+        "StackHeaderProps",
+        "StackHeaderRightProps",
+        "StackHeaderStyleInterpolator",
+        "StackNavigationEventMap",
+        "StackNavigationOptions",
+        "StackNavigationProp",
+        "StackNavigatorProps",
+        "StackOptionsArgs",
+        "StackScreenProps",
+        "StackTypeBag",
+        "TransitionPreset"
+      ]
+    },
+    "@react-navigation/bottom-tabs": {
+      "version_checked": "7.22.1",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "exports": [
+        "BottomTabBar",
+        "BottomTabBarHeightCallbackContext",
+        "BottomTabBarHeightContext",
+        "BottomTabView",
+        "SceneStyleInterpolators",
+        "TransitionPresets",
+        "TransitionSpecs",
+        "createBottomTabNavigator",
+        "createBottomTabScreen",
+        "useBottomTabBarHeight"
+      ],
+      "type_only_exports": [
+        "BottomTabBarButtonProps",
+        "BottomTabBarProps",
+        "BottomTabHeaderProps",
+        "BottomTabNavigationEventMap",
+        "BottomTabNavigationOptions",
+        "BottomTabNavigationProp",
+        "BottomTabNavigatorProps",
+        "BottomTabOptionsArgs",
+        "BottomTabScreenProps",
+        "BottomTabTypeBag"
+      ]
+    },
+    "@react-navigation/drawer": {
+      "version_checked": "7.14.6",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "exports": [
+        "DrawerContent",
+        "DrawerContentScrollView",
+        "DrawerItem",
+        "DrawerItemList",
+        "DrawerProgressContext",
+        "DrawerStatusContext",
+        "DrawerToggleButton",
+        "DrawerView",
+        "createDrawerNavigator",
+        "createDrawerScreen",
+        "getDrawerStatusFromState",
+        "useDrawerProgress",
+        "useDrawerStatus"
+      ],
+      "type_only_exports": [
+        "DrawerContentComponentProps",
+        "DrawerHeaderProps",
+        "DrawerNavigationEventMap",
+        "DrawerNavigationOptions",
+        "DrawerNavigationProp",
+        "DrawerNavigatorProps",
+        "DrawerOptionsArgs",
+        "DrawerScreenProps",
+        "DrawerTypeBag"
+      ]
+    },
+    "@react-navigation/material-top-tabs": {
+      "version_checked": "7.8.3",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/typescript/src/index.d.ts",
+      "generated": true,
+      "exports": [
+        "MaterialTopTabBar",
+        "MaterialTopTabView",
+        "createMaterialTopTabNavigator",
+        "createMaterialTopTabScreen",
+        "useTabAnimation"
+      ],
+      "type_only_exports": [
+        "MaterialTopTabBarProps",
+        "MaterialTopTabNavigationEventMap",
+        "MaterialTopTabNavigationOptions",
+        "MaterialTopTabNavigationProp",
+        "MaterialTopTabNavigatorProps",
+        "MaterialTopTabOptionsArgs",
+        "MaterialTopTabScreenProps",
+        "MaterialTopTabTypeBag"
+      ]
+    },
+    "react-native-mmkv": {
+      "version_checked": "4.3.2",
+      "checked_on": "2026-12-09",
+      "type_entry": "lib/index.d.ts",
+      "generated": true,
+      "exports": [
+        "createMMKV",
+        "deleteMMKV",
+        "existsMMKV",
+        "useMMKV",
+        "useMMKVBoolean",
+        "useMMKVBuffer",
+        "useMMKVKeys",
+        "useMMKVListener",
+        "useMMKVNumber",
+        "useMMKVObject",
+        "useMMKVString"
+      ],
+      "type_only_exports": [
+        "Configuration",
+        "MMKV",
+        "Mode",
+        "RecoveryStrategy"
+      ],
+      "$note": "v4 (Nitro) exports `MMKV` as a TYPE only: instances come from `createMMKV(config)`. `new MMKV(...)` is the v3 API and does not compile against 4.x. `delete(key)` became `remove(key)`."
     }
   }
 }

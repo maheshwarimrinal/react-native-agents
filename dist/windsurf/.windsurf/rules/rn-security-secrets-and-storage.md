@@ -108,10 +108,12 @@ must not get in".
 ```ts
 // The encryption key must NOT be a hardcoded string
 const key = await SecureStore.getItemAsync('mmkv_key') ?? generateAndStore();
-export const storage = new MMKV({ id: 'secure', encryptionKey: key });
+export const storage = createMMKV({ id: 'secure', encryptionKey: key }); // react-native-mmkv 4
 ```
 
-`new MMKV({ encryptionKey: 'my-app-key' })` with a literal is theatre — the key is in the bundle.
+An `encryptionKey` given as a string literal is theatre — the key is in the bundle. Check both
+spellings: `createMMKV({...})` on react-native-mmkv 4, `new MMKV({...})` on 3.x and earlier, where
+`MMKV` was still a class; in 4 it is a type only, so `new MMKV(` no longer compiles.
 
 ### SQLite
 
@@ -153,7 +155,7 @@ It is fine for non-sensitive preferences. It is not a place for anything an atta
 rg -i "(api[_-]?key|secret|passwd|password|token|private[_-]?key)\s*[:=]\s*['\"][A-Za-z0-9_\-]{12,}" --glob "**/*.{js,jsx,ts,tsx}"
 rg 'sk_live_|sk_test_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|ghp_[A-Za-z0-9]{36}|xox[baprs]-'
 rg 'AsyncStorage\.setItem' --glob "**/*.{js,jsx,ts,tsx}" -B 2 -A 2      # check what's being stored
-rg 'new MMKV\(' -A 3                                 # literal encryptionKey?
+rg 'createMMKV\(|new MMKV\(' -A 3                    # literal encryptionKey? (v4 | v3)
 rg 'console\.(log|warn|debug)' --glob "**/*.{js,jsx,ts,tsx}" -l
 rg 'allowBackup|dataExtractionRules' android/app/src/main/AndroidManifest.xml
 rg 'secureTextEntry' --type tsx                       # present on every password field?
