@@ -878,6 +878,14 @@ test('the export-surface guards fail on the mistakes they exist for', () => {
     '`createMMKV(` must pass',
   );
   assert(
+    constructedTypes(doc('class Theme { constructor(c) {} }\nconst t = new Theme(dark);'), SURFACES).length === 0,
+    "a snippet's own class must not be judged against React Navigation's type-only `Theme`",
+  );
+  assert(
+    constructedTypes(doc("import { Theme } from './theme';\nconst t = new Theme(dark);"), SURFACES).length === 0,
+    'a name imported from elsewhere must not be judged against a surfaced package',
+  );
+  assert(
     inventedNamedImports(doc("import { useNavigaton } from '@react-navigation/native';"), SURFACES).length === 1,
     'a misspelled React Navigation hook must be rejected',
   );
@@ -924,12 +932,17 @@ await testAsync('the tarball export reader classifies what it reads', async () =
       'declare const local: number;',
       'export { Local, local };',
       'export declare class PrivateValueStore {}',
+      'export declare const enum Mode { A }',
+      'declare const Both: number;',
+      'type Both = number;',
+      'export { Both };',
       "export { default } from './namespaced';",
       "export * from './types.js';",
       "export * from '@react-navigation/core';",
     ].join('\n'),
   );
-  for (const v of ['createMMKV', 'useLinkProps', 'local', 'PrivateValueStore', 'default']) {
+  assert(!st.values.has('enum'), '`export declare const enum Mode` must not read as a const named "enum"');
+  for (const v of ['createMMKV', 'useLinkProps', 'local', 'PrivateValueStore', 'default', 'Mode', 'Both']) {
     assert(st.values.has(v), `"${v}" should read as a value`);
   }
   for (const t of ['MMKV', 'LinkProps', 'Local']) assert(st.types.has(t), `"${t}" should read as a type`);

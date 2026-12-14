@@ -101,10 +101,25 @@ export function constructedTypes(docs, surfaces) {
   }
   const offenders = [];
   for (const { name, text } of docs) {
+    // A snippet's own class, or a name imported from a package without a
+    // surface, is not a claim about the surfaced package: `Theme` and `Route`
+    // are type-only in React Navigation and ordinary class names elsewhere.
+    const ownNames = new Set();
+    for (const block of text.matchAll(CODE_BLOCK)) {
+      for (const m of block[1].matchAll(/\b(?:class|function)\s+([A-Z][\w$]*)/g)) ownNames.add(m[1]);
+    }
+    for (const imp of imports(docs.filter((d) => d.name === name))) {
+      if (surfaces.has(imp.pkg)) continue;
+      if (imp.def) ownNames.add(imp.def);
+      for (const raw of (imp.named ?? '').split(',')) {
+        const local = raw.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop().trim();
+        if (local) ownNames.add(local);
+      }
+    }
     for (const block of text.matchAll(CODE_BLOCK)) {
       for (const m of block[1].matchAll(/\bnew\s+([A-Z][\w$]*)\s*\(/g)) {
         const where = typeOnly.get(m[1]);
-        if (where && !anyValue.has(m[1])) {
+        if (where && !anyValue.has(m[1]) && !ownNames.has(m[1])) {
           offenders.push(`${name}: "new ${m[1]}(" — ${where} exports ${m[1]} only as a type`);
         }
       }

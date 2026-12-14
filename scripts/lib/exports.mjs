@@ -145,11 +145,18 @@ export function readExportStatements(raw) {
   let opaque = false;
 
   // Local declarations, so a bare `export { X }` can be classified.
+  // A name declared as both (`declare const X` + `type X`) is a value.
   const localTypes = new Set();
   for (const m of src.matchAll(/(?:^|[\s;])(?:declare\s+)?(?:interface|type)\s+([\w$]+)/g)) localTypes.add(m[1]);
+  for (const m of src.matchAll(
+    /(?:^|[\s;])(?:declare\s+)?(?:(?:const\s+)?enum|const|let|var|function|(?:abstract\s+)?class|namespace)\s+([\w$]+)/g,
+  )) {
+    localTypes.delete(m[1]);
+  }
 
   for (const m of src.matchAll(
-    /export\s+(?:declare\s+)?(?:const|let|var|function\*?|(?:abstract\s+)?class|(?:const\s+)?enum|namespace)\s+([\w$]+)/g,
+    // `const enum` before `const`, or `export declare const enum Foo` reads as a const named "enum".
+    /export\s+(?:declare\s+)?(?:(?:const\s+)?enum|const|let|var|function\*?|(?:abstract\s+)?class|namespace)\s+([\w$]+)/g,
   )) {
     values.add(m[1]);
   }
