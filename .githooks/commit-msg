@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rejects commits that credit Claude (Co-Authored-By trailers, session links, ...).
+# Enable once per clone: git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/scripts/check-attribution.mjs" --message "$1"

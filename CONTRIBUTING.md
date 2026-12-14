@@ -118,3 +118,11 @@ If you add a capability, add a check for it.
 
 Open an issue with: the RN and Expo versions, what the agent said, and what it should have said.
 Field reports about wrong or stale guidance are the most useful thing you can send.
+
+## Authorship
+
+Commits, pull request descriptions and code in this repository are credited to the people who write them only. Do not add AI assistant attribution (co-author trailers naming an AI assistant, assistant session links or "generated with" lines). CI rejects them, and you can catch them before committing with:
+
+```sh
+git config core.hooksPath .githooks
+```
