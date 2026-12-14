@@ -173,13 +173,15 @@ So identifiers are now checked mechanically, against the libraries themselves:
 | Checked | Against |
 |---|---|
 | Accessibility props, roles, `accessibilityState` keys, `aria-*` | React Native's shipped type definitions |
-| Imported exports | each library's published `.d.ts` |
+| Imported exports | each library's published `.d.ts`, read from its npm tarball |
+| Default imports, and `new X(` on a type-only export | complete export surfaces, generated for React Navigation, Firebase messaging, MMKV and more |
 | Version numbers | the npm registry — a version never released fails the build |
 | Quoted `peerDependencies` windows | what the package actually declares |
 | Deprecation claims | what the library actually marks `@deprecated` |
 
 ```bash
-npm run api:refresh    # re-verify every identifier the agents claim
+npm run api:refresh                          # re-verify every identifier the agents claim
+npm run api:refresh -- --surfaces --write    # regenerate complete export surfaces
 ```
 
 Two rules keep this from becoming theatre. **A library with no verified snapshot

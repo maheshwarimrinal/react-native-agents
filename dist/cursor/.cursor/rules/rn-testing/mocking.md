@@ -13,7 +13,7 @@ test to your structure; mocking the network keeps the whole real code path under
 
 ```ts
 // test/msw/server.ts
-import { setupServer } from 'msw/native';
+import { setupServer } from 'msw/node'; // Jest runs in Node; msw/native was removed in msw 3
 import { http, HttpResponse } from 'msw';
 
 export const server = setupServer(
@@ -67,13 +67,14 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-// react-native-mmkv
+// react-native-mmkv 4 — instances come from createMMKV(); on 3.x mock `MMKV` (a class there)
+// and name the removal method `delete` instead of `remove`
 jest.mock('react-native-mmkv', () => {
   const s = new Map();
-  return { MMKV: jest.fn(() => ({
+  return { createMMKV: jest.fn(() => ({
     set: (k, v) => s.set(k, v),
     getString: (k) => s.get(k),
-    delete: (k) => s.delete(k),
+    remove: (k) => s.delete(k),
     clearAll: () => s.clear(),
   })) };
 });

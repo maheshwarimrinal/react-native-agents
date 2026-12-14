@@ -31,7 +31,7 @@ const pending = useRef<PushTarget | null>(null);
 const [navReady, setNavReady] = useState(false);
 
 useEffect(() => {
-  messaging().getInitialNotification().then((msg) => {
+  getInitialNotification(getMessaging()).then((msg) => {
     if (msg) pending.current = toTarget(msg.data);
   });
 }, []);
